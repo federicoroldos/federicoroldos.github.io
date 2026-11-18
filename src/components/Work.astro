@@ -1,0 +1,137 @@
+---
+import { t, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+---
+<section class="section work" id="work" tabindex="-1" aria-labelledby="work-title">
+  <div class="shell">
+    <div class="section-head">
+      <h2 class="section-title wide" id="work-title" data-widen>{d.work.title}</h2>
+      <p class="section-lead">{d.work.lead}</p>
+    </div>
+
+    <ol class="jobs">
+      {d.work.jobs.map((job) => (
+        <li class:list={['job', { past: !job.current }]} data-job>
+          <div class="when">
+            <span>{job.dates}</span>
+            {job.current && <span class="now" data-now>{d.work.now}</span>}
+          </div>
+          <div class="role">
+            <h3>{job.role}</h3>
+            <p class="org">{job.org}</p>
+            <p class="place">{job.place}</p>
+            {job.links && (
+              <p class="links">
+                {job.links.map((l) => (
+                  <a href={l.href} target="_blank" rel="noopener">
+                    {l.label}<span class="sr-only"> {d.newTab}</span>
+                  </a>
+                ))}
+              </p>
+            )}
+          </div>
+          <ul class="points">
+            {job.points.map((p) => <li class="sq">{p}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-top: clamp(56px, 7vw, 112px);
+  }
+  .jobs {
+    border-bottom: 3px solid var(--ink);
+  }
+  .job {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(0, 4.6fr) minmax(0, 5.2fr);
+    gap: 18px clamp(16px, 2.4vw, 40px);
+    padding-block: clamp(22px, 2.6vw, 40px) clamp(26px, 3vw, 48px);
+    border-top: 3px solid var(--ink);
+  }
+  .when {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    justify-items: start;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .past .when {
+    color: var(--grey);
+  }
+  .now {
+    --w: 120;
+    background: var(--lime);
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    line-height: 1;
+    padding: 7px 11px 8px;
+  }
+  .role {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .role h3 {
+    --w: 92;
+    font-family: var(--display);
+    font-weight: 880;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: clamp(2rem, 1.1rem + 2.9vw, 4.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.015em;
+    transition: --w 0.6s var(--ease-out);
+  }
+  .job:hover h3,
+  .job:global(.lit) h3 {
+    --w: 128;
+  }
+  .org {
+    font-weight: 750;
+    font-size: var(--step-1);
+  }
+  .place {
+    color: var(--grey);
+    font-weight: 550;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    font-weight: 700;
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .points {
+    display: grid;
+    gap: 14px;
+    font-weight: 500;
+    align-content: start;
+    max-width: 62ch;
+  }
+
+  @media (max-width: 980px) {
+    .job {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .when {
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: center;
+      gap: 16px;
+    }
+  }
+</style>

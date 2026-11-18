@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Hero from './Hero.astro';
+import Work from './Work.astro';
+import Tracks from './Tracks.astro';
+import Tandem from './Tandem.astro';
+import Projects from './Projects.astro';
+import About from './About.astro';
+import Cv from './Cv.astro';
+import Contact from './Contact.astro';
+import Footer from './Footer.astro';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<Base lang={lang}>
+  <Header lang={lang} />
+  <main id="main" tabindex="-1">
+    <Hero lang={lang} />
+    <Work lang={lang} />
+    <Tracks lang={lang} />
+    <Tandem lang={lang} />
+    <Projects lang={lang} />
+    <About lang={lang} />
+    <Cv lang={lang} />
+    <Contact lang={lang} />
+  </main>
+  <Footer lang={lang} />
+</Base>

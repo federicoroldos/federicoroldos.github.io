@@ -1,0 +1,180 @@
+---
+import { t, type Lang } from '../i18n';
+import { profile } from '../i18n/profile';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const f = d.contact.form;
+---
+<section class="section contact" id="contact" tabindex="-1" aria-labelledby="contact-title">
+  <div class="shell grid">
+    <div class="left">
+      <h2 class="section-title wide" id="contact-title" data-widen>{d.contact.title}</h2>
+      <p class="lead">{d.contact.lead}</p>
+      <div class="direct">
+        <p class="dt">{d.contact.direct}</p>
+        <ul>
+          <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+          <li><a href={profile.linkedin} target="_blank" rel="noopener">LinkedIn<span class="sr-only"> {d.newTab}</span></a></li>
+          <li><a href={profile.github} target="_blank" rel="noopener">GitHub<span class="sr-only"> {d.newTab}</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <form
+      class="form"
+      action={`https://formsubmit.co/${profile.email}`}
+      method="POST"
+      novalidate
+      data-contact-form
+      data-endpoint={profile.formEndpoint}
+      data-msg-sending={f.sending}
+      data-msg-sent={f.sent}
+      data-msg-error={f.error}
+    >
+      <div class="field">
+        <label for="cf-name">{f.name}</label>
+        <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-err" />
+        <p class="err" id="cf-name-err" data-err={f.errName} hidden></p>
+      </div>
+      <div class="field">
+        <label for="cf-email">{f.email}</label>
+        <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-err" />
+        <p class="err" id="cf-email-err" data-err={f.errEmail} hidden></p>
+      </div>
+      <div class="field">
+        <label for="cf-subject">{f.subject}</label>
+        <input id="cf-subject" name="subject" type="text" maxlength="160" />
+      </div>
+      <div class="field">
+        <label for="cf-message">{f.message}</label>
+        <textarea id="cf-message" name="message" rows="6" required maxlength="5000" aria-describedby="cf-message-err"></textarea>
+        <p class="err" id="cf-message-err" data-err={f.errMessage} hidden></p>
+      </div>
+      <div class="honey" aria-hidden="true">
+        <label for="cf-honey">{f.honey}</label>
+        <input id="cf-honey" name="_honey" type="text" tabindex="-1" autocomplete="off" />
+      </div>
+      <div class="send">
+        <button class="btn magnetic" type="submit">{f.send}</button>
+        <p class="status" role="status" aria-live="polite" data-status></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: 48px clamp(24px, 4vw, 80px);
+    align-items: start;
+  }
+  .left {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+  .left .section-title {
+    font-size: clamp(3.2rem, 1rem + 8vw, 10rem);
+  }
+  .lead {
+    font-size: var(--step-1);
+    font-weight: 600;
+    max-width: 36ch;
+  }
+  .dt {
+    font-weight: 700;
+    color: var(--grey);
+    margin-bottom: 6px;
+  }
+  .direct ul {
+    display: grid;
+    border-top: 3px solid var(--ink);
+  }
+  .direct a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 800;
+    font-size: var(--step-1);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .direct a:hover {
+    background: var(--lime);
+  }
+  .form {
+    display: grid;
+    gap: 18px;
+    background: var(--white);
+    border: 3px solid var(--ink);
+    padding: clamp(20px, 3vw, 40px);
+  }
+  .field {
+    display: grid;
+    gap: 6px;
+  }
+  label {
+    font-weight: 750;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 14px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 0;
+    font-size: 1rem;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 150px;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+    background: var(--white);
+  }
+  input[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-color: #b3261e;
+    border-width: 3px;
+  }
+  .err {
+    color: #b3261e;
+    font-weight: 700;
+    font-size: var(--step--1);
+  }
+  .honey {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .send {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .status {
+    font-weight: 700;
+  }
+  .status:global(.ok) {
+    background: var(--lime);
+    padding: 8px 12px;
+  }
+  .status:global(.bad) {
+    color: #b3261e;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

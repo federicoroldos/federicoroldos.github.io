@@ -1,0 +1,108 @@
+---
+import { t, type Lang } from '../i18n';
+import { cvFiles } from '../i18n/profile';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const order: Lang[] = lang === 'en' ? ['en', 'es'] : ['es', 'en'];
+---
+<section class="section on-ink cv" id="cv" tabindex="-1" aria-labelledby="cv-title" data-reveal-clip>
+  <div class="shell">
+    <div class="section-head">
+      <h2 class="section-title wide" id="cv-title" data-widen>{d.cv.title}</h2>
+      <p class="section-lead">{d.cv.lead}</p>
+    </div>
+    <ul class="rows">
+      {d.cv.tracks.map((tr) => {
+        const files = cvFiles[tr.id as keyof typeof cvFiles];
+        return (
+          <li class="row">
+            <h3>{tr.name}</h3>
+            <div class="dl">
+              {order.map((l, i) => (
+                <a
+                  class:list={['file', { primary: i === 0 }]}
+                  href={`/cv/${files[l]}`}
+                  download
+                  hreflang={l}
+                  aria-label={`${tr.name}, ${d.cv.pdfIn[l]} (PDF)`}
+                >
+                  <span class="lang">{d.cv.pdfIn[l]}</span>
+                  <span class="kind">{d.cv.fileNote}</span>
+                </a>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .rows {
+    border-top: 3px solid var(--paper);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px 32px;
+    align-items: center;
+    padding: clamp(16px, 2vw, 28px) 0;
+    border-bottom: 1px solid rgba(238, 239, 236, 0.2);
+  }
+  .row h3 {
+    --w: 100;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: clamp(1.7rem, 1rem + 2.4vw, 3.6rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    transition: --w 0.5s var(--ease-out);
+  }
+  .row:hover h3,
+  .row:focus-within h3 {
+    --w: 135;
+  }
+  .dl {
+    display: flex;
+    gap: 10px;
+  }
+  .file {
+    display: grid;
+    gap: 2px;
+    min-width: 132px;
+    min-height: 64px;
+    padding: 10px 16px;
+    text-decoration: none;
+    border: 2px solid var(--paper);
+    align-content: center;
+  }
+  .file .lang {
+    font-weight: 800;
+  }
+  .file .kind {
+    font-size: var(--step--1);
+    opacity: 0.8;
+  }
+  .file.primary {
+    background: var(--lime);
+    color: var(--ink);
+    border-color: var(--lime);
+  }
+  .file:hover {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+  @media (max-width: 700px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .file {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+</style>

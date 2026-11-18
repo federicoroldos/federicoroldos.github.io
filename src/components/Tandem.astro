@@ -1,0 +1,393 @@
+---
+import { Picture, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { t, type Lang } from '../i18n';
+import { profile, tandemScreens, watchScreens } from '../i18n/profile';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/tandem/*.{jpg,png}', { eager: true });
+const img = (name: string) => {
+  const m = files[`../assets/tandem/${name}`];
+  if (!m) throw new Error(`Missing Tandem asset: ${name}`);
+  return m.default;
+};
+const suffix = lang === 'en' ? '-en' : '';
+const screens = tandemScreens.map((s) => ({
+  ...s,
+  src: img(`${s.key}${s.localized ? suffix : ''}.jpg`),
+  alt: d.tandem.screenAlts[s.key],
+}));
+const watches = watchScreens.map((k) => ({ key: k, src: img(`${k}${suffix}.jpg`), alt: d.tandem.screenAlts[k] }));
+const badge = img(lang === 'en' ? 'google-play-en.png' : 'google-play.png');
+---
+<section class="section on-ink tandem" id="tandem" tabindex="-1" aria-labelledby="tandem-title" data-tandem>
+  <div class="stage" data-tandem-stage>
+    <div class="shell stage-in">
+      <div class="intro">
+        <h2 class="word wide" id="tandem-title" data-tandem-word>Tandem</h2>
+        <p class="tag">{d.tandem.tagline}</p>
+        <p class="role">{d.tandem.role}</p>
+        <p class="status">{d.tandem.status}</p>
+        <div class="get">
+          <a class="badge" href={profile.tandem.play} target="_blank" rel="noopener">
+            <Image src={badge} alt={`${d.tandem.playAlt} ${d.newTab}`} width={194} height={75} />
+          </a>
+          <a href={profile.tandem.webApp} target="_blank" rel="noopener">{d.tandem.webApp}<span class="sr-only"> {d.newTab}</span></a>
+          <a href={profile.tandem.site} target="_blank" rel="noopener">{d.tandem.site}<span class="sr-only"> {d.newTab}</span></a>
+        </div>
+      </div>
+
+      <div class="steps-wrap">
+        <h3 class="sr-only">{d.tandem.stepsTitle}</h3>
+        <ol class="steps">
+          {d.tandem.steps.map((s, i) => (
+            <li class="step" data-step={i}>
+              <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h4>{s.title}</h4>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="devices" data-devices>
+        <ul class="screens" aria-label={d.tandem.stepsTitle}>
+          {screens.map((s, i) => (
+            <li class="phone" data-screen={i} data-step={s.step}>
+              <Picture
+                src={s.src}
+                alt={s.alt}
+                formats={['avif', 'webp']}
+                widths={[240, 360, 480, 720]}
+                sizes="(min-width: 1024px) 300px, 62vw"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          ))}
+          {watches.map((w, i) => (
+            <li class="watch" data-watch={i}>
+              <Picture
+                src={w.src}
+                alt={w.alt}
+                formats={['avif', 'webp']}
+                widths={[200, 300, 450]}
+                sizes="(min-width: 1024px) 190px, 46vw"
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell after">
+    <div class="built">
+      <h3 class="h">{d.tandem.builtTitle}</h3>
+      <ul>
+        {d.tandem.built.map((b) => <li class="sq">{b}</li>)}
+      </ul>
+    </div>
+    <div class="nums">
+      <h3 class="h">{d.tandem.metricsTitle}</h3>
+      <dl>
+        {d.tandem.metrics.map((m) => (
+          <div>
+            <dt class="sr-only">{m.label}</dt>
+            <dd class="v" data-count={m.count} data-prefix={m.prefix ?? ''} data-suffix={m.suffix ?? ''}>{m.value}</dd>
+            <dd class="l">{m.label}</dd>
+          </div>
+        ))}
+      </dl>
+      <p class="mnote">{d.tandem.metricsNote}</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .tandem {
+    padding-top: clamp(64px, 8vw, 128px);
+  }
+  .stage-in {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 32px clamp(16px, 2vw, 32px);
+  }
+  .intro {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  .word {
+    --w: 150;
+    font-size: clamp(4rem, 1rem + 15vw, 17rem);
+    line-height: 0.8;
+    color: var(--paper);
+  }
+  .tag {
+    --w: 110;
+    font-family: var(--display);
+    font-weight: 850;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: var(--step-3);
+    line-height: 1;
+    letter-spacing: -0.015em;
+    color: var(--lime);
+  }
+  .role {
+    font-weight: 700;
+    font-size: var(--step-1);
+  }
+  .status {
+    color: var(--soft);
+    max-width: 60ch;
+  }
+  .get {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 24px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+  .get a:not(.badge) {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .badge img {
+    width: 170px;
+    height: auto;
+  }
+
+  .steps-wrap {
+    grid-column: 1 / -1;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(16px, 2vw, 32px);
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 3.2em minmax(0, 1fr);
+    gap: 4px 10px;
+    padding: 16px 0 18px;
+    border-top: 2px solid rgba(238, 239, 236, 0.22);
+    transition: opacity 0.4s var(--ease-out), border-color 0.4s var(--ease-out);
+  }
+  .step .n {
+    --w: 120;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    color: var(--lime);
+    font-size: 1.05rem;
+    line-height: 1.5;
+  }
+  .step h4 {
+    font-weight: 750;
+    font-size: var(--step-1);
+    margin-bottom: 4px;
+  }
+  .step p {
+    color: var(--soft);
+  }
+
+  /* base layout (mobile, no JS, reduced motion): a swipeable strip of every screen */
+  .devices {
+    grid-column: 1 / -1;
+    margin-inline: calc(var(--gutter) * -1);
+  }
+  .screens {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 8px var(--gutter) 22px;
+    scrollbar-color: var(--lime) transparent;
+  }
+  .screens > li {
+    scroll-snap-align: center;
+    flex: none;
+  }
+  .phone {
+    width: min(62vw, 270px);
+    background: #050506;
+    border-radius: 13% / 6.4%;
+    padding: 3%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+  }
+  .phone :global(img) {
+    width: 100%;
+    aspect-ratio: 1440 / 2947;
+    object-fit: cover;
+    border-radius: 10.5% / 5.2%;
+    background: #1d1f22;
+  }
+  .watch {
+    align-self: center;
+    width: min(46vw, 200px);
+    background: #050506;
+    border-radius: 50%;
+    padding: 6%;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 26px 50px -26px rgba(0, 0, 0, 0.8);
+  }
+  .watch :global(img) {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  /* desktop, JS on: pinned stage with stacked screens */
+  .tandem:global(.is-pinned) .stage {
+    height: 100svh;
+    display: grid;
+    align-items: center;
+  }
+  .tandem:global(.is-pinned) .stage-in {
+    align-items: center;
+  }
+  .tandem:global(.is-pinned) .intro {
+    grid-column: 1 / 7;
+    grid-row: 1;
+  }
+  .tandem:global(.is-pinned) .word {
+    font-size: clamp(4rem, 9vw, 10rem);
+  }
+  .tandem:global(.is-pinned) .steps-wrap {
+    grid-column: 1 / 7;
+    grid-row: 2;
+  }
+  .tandem:global(.is-pinned) .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tandem:global(.is-pinned) .step {
+    padding: 10px 0 12px;
+    opacity: 0.38;
+  }
+  .tandem:global(.is-pinned) .step p {
+    font-size: var(--step--1);
+  }
+  .tandem:global(.is-pinned) .step:global(.is-active) {
+    opacity: 1;
+    border-color: var(--lime);
+  }
+  .tandem:global(.is-pinned) .devices {
+    grid-column: 7 / 13;
+    grid-row: 1 / 3;
+    margin: 0;
+    position: relative;
+    height: min(78svh, 720px);
+  }
+  .tandem:global(.is-pinned) .screens {
+    display: block;
+    position: relative;
+    height: 100%;
+    overflow: visible;
+    padding: 0;
+  }
+  .tandem:global(.is-pinned) .phone {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1440 / 2947;
+    translate: -50% 0;
+    padding: 1.6%;
+  }
+  .tandem:global(.is-pinned) .phone :global(picture),
+  .tandem:global(.is-pinned) .phone :global(img) {
+    height: 100%;
+    width: 100%;
+  }
+  .tandem:global(.is-pinned) .watch {
+    position: absolute;
+    width: clamp(150px, 13vw, 210px);
+    /* centre the watch on the phone's left edge: phone half-width = min(78svh, 720px) * 0.2443 */
+    left: max(0px, calc(50% - min(19.06svh, 176px) - clamp(75px, 6.5vw, 105px)));
+    bottom: 8%;
+    z-index: 5;
+  }
+
+  .after {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 48px clamp(16px, 2vw, 32px);
+    margin-top: clamp(56px, 7vw, 112px);
+  }
+  .h {
+    --w: 120;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    margin-bottom: 20px;
+  }
+  .built {
+    grid-column: 1 / 7;
+  }
+  .built ul {
+    display: grid;
+    gap: 12px;
+    color: var(--soft);
+    max-width: 60ch;
+  }
+  .nums {
+    grid-column: 7 / 13;
+  }
+  .nums dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px clamp(16px, 2vw, 32px);
+  }
+  .nums dl > div {
+    border-top: 3px solid var(--lime);
+    padding-top: 12px;
+  }
+  .v {
+    --w: 70;
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: clamp(3rem, 1.6rem + 4vw, 6.5rem);
+    line-height: 0.9;
+    font-variant-numeric: tabular-nums;
+    color: var(--lime);
+  }
+  .l {
+    margin: 8px 0 0;
+    font-weight: 600;
+  }
+  .mnote {
+    margin-top: 20px;
+    color: var(--soft);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 1000px) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .built,
+    .nums {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 620px) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

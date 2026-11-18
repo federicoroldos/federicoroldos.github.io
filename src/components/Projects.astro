@@ -1,0 +1,283 @@
+---
+import { Picture } from 'astro:assets';
+import { t, type Lang } from '../i18n';
+import AsurDiagram from './AsurDiagram.astro';
+import ClarifiVisual from './ClarifiVisual.astro';
+import sofullImg from '../assets/projects/sofull-add.png';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const p = d.projects;
+const games = ['Minecraft', 'Palworld', 'Hytale'];
+---
+<section class="section projects" id="projects" tabindex="-1" aria-labelledby="projects-title" data-projects>
+  <div class="pin" data-projects-pin>
+    <div class="shell">
+      <div class="section-head">
+        <h2 class="section-title wide" id="projects-title" data-widen>{p.title}</h2>
+        <p class="section-lead">{p.lead}</p>
+      </div>
+    </div>
+    <div class="track" data-projects-track>
+      {p.items.map((item) => (
+        <article class:list={['panel', `panel-${item.id}`]} data-panel aria-labelledby={`proj-${item.id}`}>
+          <div class="visual">
+            {item.id === 'asur' && <AsurDiagram label={p.asurDiagramLabel} />}
+            {item.id === 'clarifi' && <ClarifiVisual label={p.clarifiLabel} />}
+            {item.id === 'sofull' && (
+              <Picture
+                src={sofullImg}
+                alt={p.sofullAlt}
+                formats={['avif', 'webp']}
+                widths={[320, 480, 720]}
+                sizes="(min-width: 1100px) 28vw, 80vw"
+                loading="lazy"
+                decoding="async"
+                class="sofull-img"
+              />
+            )}
+            {item.id === 'selfhosted' && (
+              <ul class="games" aria-hidden="true">
+                {games.map((g, i) => <li style={`--w:${[150, 95, 55][i]}`}>{g}</li>)}
+                <li class="more">+</li>
+              </ul>
+            )}
+            {item.id === 'site' && (
+              <p class="site-mark" aria-hidden="true">
+                {[...'FR'].map((c, i) => <span style={`--w:${i ? 50 : 150}`}>{c}</span>)}
+              </p>
+            )}
+          </div>
+          <div class="body">
+            <p class="meta"><span>{item.kind}</span><span>{item.year}</span></p>
+            <h3 id={`proj-${item.id}`}>{item.name}</h3>
+            <p class="summary">{item.summary}</p>
+            {item.facts && (
+              <ul class="facts">
+                {item.facts.map((f) => <li>{f}</li>)}
+              </ul>
+            )}
+            {item.details.length > 0 && (
+              <dl class="details">
+                {item.details.map((x) => (
+                  <div>
+                    <dt>{x.title}</dt>
+                    <dd>{x.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {(item.links.length > 0 || item.note) && (
+              <p class="links">
+                {item.links.map((l) => (
+                  <a href={l.href} target="_blank" rel="noopener">{l.label}<span class="sr-only"> {d.newTab}</span></a>
+                ))}
+                {item.note && <span class="note">{item.note}</span>}
+              </p>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .track {
+    display: grid;
+    gap: clamp(56px, 7vw, 104px);
+    padding-inline: var(--gutter);
+    max-width: var(--max);
+    margin-inline: auto;
+  }
+  .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 28px clamp(20px, 3vw, 56px);
+    align-items: start;
+    border-top: 3px solid var(--ink);
+    padding-top: clamp(20px, 2.4vw, 32px);
+  }
+  .visual {
+    background: var(--white);
+    border: 3px solid var(--ink);
+    padding: clamp(16px, 2.4vw, 36px);
+    display: grid;
+    place-items: center;
+    min-height: clamp(260px, 30vw, 460px);
+    overflow: hidden;
+  }
+  .panel-asur .visual {
+    background: var(--paper);
+  }
+  .panel-sofull .visual {
+    background: #e6dfd3;
+    padding-bottom: 0;
+    align-items: end;
+  }
+  .sofull-img,
+  .visual :global(.sofull-img) {
+    width: min(78%, 340px);
+    height: auto;
+    box-shadow: 0 30px 50px -30px rgba(0, 0, 0, 0.45);
+  }
+  .panel-selfhosted .visual,
+  .panel-site .visual {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .games {
+    display: grid;
+    gap: 2px;
+    justify-items: start;
+    width: 100%;
+  }
+  .games li {
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    text-transform: uppercase;
+    font-size: clamp(2.2rem, 1rem + 3.6vw, 4.8rem);
+    line-height: 0.92;
+  }
+  .games .more {
+    color: var(--lime);
+  }
+  .site-mark {
+    display: flex;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: clamp(6rem, 3rem + 10vw, 14rem);
+    line-height: 0.8;
+    color: var(--lime);
+  }
+  .site-mark span {
+    font-variation-settings: 'wdth' var(--w);
+  }
+  .body {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    max-width: 70ch;
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    font-weight: 650;
+    color: var(--grey);
+    font-size: var(--step--1);
+  }
+  .body h3 {
+    --w: 100;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: clamp(2.2rem, 1rem + 3.6vw, 5.2rem);
+    line-height: 0.9;
+    letter-spacing: -0.015em;
+    transition: --w 0.6s var(--ease-out);
+  }
+  .panel:hover h3,
+  .panel:global(.lit) h3 {
+    --w: 138;
+  }
+  .summary {
+    font-size: var(--step-1);
+    font-weight: 550;
+    line-height: 1.4;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .facts li {
+    background: var(--lime);
+    font-weight: 750;
+    padding: 6px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px clamp(16px, 2vw, 28px);
+  }
+  .details div {
+    border-top: 1px solid var(--rule);
+    padding-top: 10px;
+  }
+  .details dt {
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .details dd {
+    margin: 0;
+    font-size: var(--step--1);
+    line-height: 1.5;
+    color: #2b2d31;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 22px;
+    font-weight: 700;
+  }
+  .links a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .note {
+    color: var(--grey);
+    font-weight: 550;
+    font-size: var(--step--1);
+  }
+
+  /* desktop horizontal track (class added by JS) */
+  .projects:global(.is-horizontal) {
+    padding-bottom: 0;
+  }
+  .projects:global(.is-horizontal) .pin {
+    height: 100svh;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-top: calc(var(--header-h) + 8px);
+    overflow: hidden;
+  }
+  .projects:global(.is-horizontal) .section-head {
+    margin-bottom: 20px;
+  }
+  .projects:global(.is-horizontal) .section-title {
+    font-size: clamp(3rem, 7vw, 8rem);
+  }
+  .projects:global(.is-horizontal) .track {
+    display: flex;
+    gap: 48px;
+    max-width: none;
+    margin: 0;
+    width: max-content;
+    padding-bottom: 32px;
+  }
+  .projects:global(.is-horizontal) .panel {
+    width: min(76vw, 1240px);
+    flex: none;
+    height: 100%;
+    align-content: start;
+  }
+  .projects:global(.is-horizontal) .visual {
+    min-height: 0;
+    height: min(56svh, 520px);
+  }
+
+  @media (max-width: 900px) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .details {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

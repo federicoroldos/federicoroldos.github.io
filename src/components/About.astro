@@ -1,0 +1,214 @@
+---
+import { t, type Lang } from '../i18n';
+import { profile } from '../i18n/profile';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const a = t(lang).about;
+---
+<section class="section on-white about" id="about" tabindex="-1" aria-labelledby="about-title">
+  <div class="shell">
+    <div class="section-head">
+      <h2 class="section-title wide" id="about-title" data-widen>{a.title}</h2>
+    </div>
+
+    <div class="top">
+      <p class="bio" data-split>{a.bio}</p>
+      <div class="facts">
+        <h3 class="h">{a.factsTitle}</h3>
+        <dl>
+          {a.facts.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.label === 'Email' ? <a href={`mailto:${profile.email}`}>{f.value}</a> : f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div class="edu">
+        <h3 class="h">{a.educationTitle}</h3>
+        <ol>
+          {a.education.map((e) => (
+            <li>
+              <p class="when">{e.dates}</p>
+              <div>
+                <h4>{e.school}</h4>
+                <p class="place">{e.place}</p>
+                <p class="title">{e.title}</p>
+                <p class="text">{e.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="side">
+        <div class="langs">
+          <h3 class="h">{a.languagesTitle}</h3>
+          <ul>
+            {a.languages.map((l) => (
+              <li>
+                <span class="lname" style={`--w:${l.width}`}>{l.name}</span>
+                <span class="llevel">{l.level}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="certs">
+          <h3 class="h">{a.certsTitle}</h3>
+          <ul>
+            {a.certs.map((c) => (
+              <li>
+                <span class="cname">{c.name}</span>
+                <span class="cmeta">{c.issuer}, {c.date}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .h {
+    --w: 120;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    line-height: 1;
+    margin-bottom: 18px;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 40px clamp(20px, 3vw, 56px);
+    margin-bottom: clamp(56px, 7vw, 112px);
+  }
+  .bio {
+    font-size: clamp(1.35rem, 1rem + 1.25vw, 2.2rem);
+    line-height: 1.3;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    max-width: 34ch;
+  }
+  .facts dl {
+    display: grid;
+    border-top: 3px solid var(--ink);
+  }
+  .facts dl > div {
+    display: grid;
+    grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .facts dt {
+    font-weight: 750;
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px clamp(20px, 3vw, 56px);
+  }
+  .edu ol {
+    border-top: 3px solid var(--ink);
+  }
+  .edu li {
+    display: grid;
+    grid-template-columns: minmax(0, 9em) minmax(0, 1fr);
+    gap: 8px 20px;
+    padding: 20px 0 24px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .when {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .edu h4 {
+    --w: 105;
+    font-family: var(--display);
+    font-weight: 880;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: var(--step-2);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .place {
+    color: var(--grey);
+    font-weight: 550;
+  }
+  .title {
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .text {
+    margin-top: 6px;
+    color: #2b2d31;
+  }
+  .side {
+    display: grid;
+    gap: 48px;
+    align-content: start;
+  }
+  .langs ul {
+    border-top: 3px solid var(--ink);
+  }
+  .langs li {
+    display: grid;
+    gap: 2px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .lname {
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    text-transform: uppercase;
+    font-size: clamp(1.8rem, 1.2rem + 1.8vw, 3rem);
+    line-height: 1;
+  }
+  .llevel {
+    font-weight: 600;
+    color: var(--grey);
+  }
+  .certs ul {
+    border-top: 3px solid var(--ink);
+  }
+  .certs li {
+    display: grid;
+    gap: 2px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .cname {
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .cmeta {
+    color: var(--grey);
+    font-size: var(--step--1);
+    font-weight: 550;
+  }
+
+  @media (max-width: 900px) {
+    .top,
+    .cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 520px) {
+    .edu li,
+    .facts dl > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

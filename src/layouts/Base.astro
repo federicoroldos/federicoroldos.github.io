@@ -1,0 +1,104 @@
+---
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/host-grotesk';
+import '../styles/global.css';
+import anybodyLatin from '@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2?url';
+import hostLatin from '@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2?url';
+import { t, homePath, type Lang } from '../i18n';
+import { profile } from '../i18n/profile';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const d = t(lang);
+const site = Astro.site ?? new URL(profile.site);
+const canonical = new URL(homePath(lang), site).href;
+const enUrl = new URL('/', site).href;
+const esUrl = new URL('/es/', site).href;
+const ogImage = new URL(lang === 'en' ? '/og-en.png' : '/og-es.png', site).href;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: d.hero.role,
+  url: canonical,
+  email: `mailto:${profile.email}`,
+  sameAs: [profile.linkedin, profile.github],
+  address: { '@type': 'PostalAddress', addressLocality: 'Montevideo', addressCountry: 'UY' },
+  knowsLanguage: ['es', 'en'],
+  alumniOf: [
+    { '@type': 'CollegeOrUniversity', name: 'UTEC, Universidad Tecnológica' },
+    { '@type': 'CollegeOrUniversity', name: 'Universidad ORT Uruguay' },
+  ],
+};
+---
+<!doctype html>
+<html lang={lang} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{d.meta.title}</title>
+    <meta name="description" content={d.meta.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="es" href={esUrl} />
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <meta name="theme-color" content="#eeefec" />
+    <meta name="color-scheme" content="light" />
+    <meta name="author" content={profile.name} />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <link rel="preload" href={anybodyLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={hostLatin} as="font" type="font/woff2" crossorigin />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={d.meta.title} />
+    <meta property="og:description" content={d.meta.description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={d.meta.ogAlt} />
+    <meta property="og:locale" content={d.locale} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'es_UY' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={d.meta.title} />
+    <meta name="twitter:description" content={d.meta.description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={d.meta.ogAlt} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <script is:inline define:vars={{ isEn: lang === 'en' }}>
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        // If the intro never runs (script error, slow network), reveal the hero anyway.
+        setTimeout(function () { root.classList.add('intro-done'); }, 2200);
+        if (!isEn) return;
+        // Remember the visitor's language choice without redirect loops:
+        // only "/" may redirect, only once per tab, and only to /es/.
+        try {
+          if (localStorage.getItem('lang') === 'es' && !sessionStorage.getItem('lang-redirected')) {
+            sessionStorage.setItem('lang-redirected', '1');
+            location.replace('/es/' + location.hash);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">{d.skip}</a>
+    <slot />
+    <script>
+      import '../scripts/main';
+    </script>
+  </body>
+</html>

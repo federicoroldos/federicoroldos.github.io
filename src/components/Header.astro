@@ -1,0 +1,215 @@
+---
+import { t, homePath, otherLang, type Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const other = otherLang(lang);
+const links = [
+  { id: 'work', label: d.nav.work },
+  { id: 'skills', label: d.nav.skills },
+  { id: 'tandem', label: d.nav.tandem },
+  { id: 'projects', label: d.nav.projects },
+  { id: 'about', label: d.nav.about },
+  { id: 'contact', label: d.nav.contact },
+];
+---
+<header class="hdr" data-header>
+  <div class="hdr-in shell">
+    <a class="mono" href="#top" aria-label={d.nav.home}>
+      <span aria-hidden="true">FR</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label={lang === 'en' ? 'Sections' : 'Secciones'} data-nav>
+      <ul>
+        {links.map((l) => (
+          <li><a href={`#${l.id}`} data-navlink>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="hdr-end">
+      <a
+        class="lang"
+        href={homePath(other)}
+        hreflang={other}
+        lang={other}
+        aria-label={d.langSwitch.aria}
+        data-lang-switch={other}
+      >
+        <span class={lang === 'en' ? 'on' : ''} aria-hidden="true">EN</span>
+        <span class={lang === 'es' ? 'on' : ''} aria-hidden="true">ES</span>
+      </a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>
+        <span data-open-label>{d.nav.menu}</span>
+        <span data-close-label hidden>{d.nav.close}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: var(--header-h);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .hdr:global(.is-hidden) {
+    transform: translateY(-100%);
+  }
+  .hdr:focus-within {
+    transform: none;
+  }
+  .hdr-in {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .mono {
+    --w: 150;
+    font-family: var(--display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' var(--w);
+    font-size: 1.5rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    padding: 8px 0;
+    transition: --w 0.4s var(--ease-out);
+  }
+  .mono:hover {
+    --w: 60;
+  }
+  .nav ul {
+    display: flex;
+    gap: clamp(14px, 2vw, 32px);
+  }
+  .nav a {
+    font-weight: 600;
+    font-size: 0.98rem;
+    text-decoration: none;
+    padding: 8px 0;
+    background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 100% / 0 3px;
+    transition: background-size 0.3s var(--ease-out);
+  }
+  .nav a:hover,
+  .nav a:global(.is-current) {
+    background-size: 100% 3px;
+  }
+  .hdr-end {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .lang {
+    display: inline-flex;
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    min-height: 44px;
+    align-items: stretch;
+  }
+  .lang span {
+    display: grid;
+    place-items: center;
+    padding: 0 10px;
+  }
+  .lang .on {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .lang:hover span:not(.on) {
+    background: var(--lime);
+  }
+  .menu-btn {
+    display: none;
+    min-height: 44px;
+    padding: 0 16px;
+    background: var(--ink);
+    color: var(--lime);
+    font-weight: 700;
+    border: 0;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: var(--header-h);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 12px var(--gutter) 28px;
+      display: none;
+    }
+    .nav:global(.is-open) {
+      display: block;
+    }
+    .nav ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    .nav a {
+      --w: 130;
+      display: block;
+      font-family: var(--display);
+      font-weight: 900;
+      font-variation-settings: 'wdth' var(--w);
+      text-transform: uppercase;
+      font-size: clamp(1.8rem, 9vw, 3rem);
+      line-height: 1;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(238, 239, 236, 0.18);
+      background: none;
+    }
+    .nav a:focus-visible {
+      outline-color: var(--lime);
+    }
+  }
+  /* without JS the menu button does nothing, so the header grows and lists the links */
+  @media (max-width: 900px) {
+    :global(html:not(.js)) .hdr {
+      position: static;
+      height: auto;
+    }
+    :global(html:not(.js)) .hdr-in {
+      flex-wrap: wrap;
+      padding-block: 10px;
+    }
+    :global(html:not(.js)) .menu-btn {
+      display: none;
+    }
+    :global(html:not(.js)) .nav {
+      display: block;
+      position: static;
+      order: 3;
+      width: 100%;
+      background: none;
+      color: inherit;
+      padding: 0;
+    }
+    :global(html:not(.js)) .nav ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+    }
+    :global(html:not(.js)) .nav a {
+      font-family: var(--text);
+      font-size: 1rem;
+      text-transform: none;
+      border: 0;
+      padding: 10px 0;
+    }
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+interface Props { label: string }
+const { label } = Astro.props;
+/* Network design of ASUR Conecta, drawn from the project's documented topology (not a screenshot). */
+---
+<svg class="asur" viewBox="0 0 640 470" role="img" aria-label={label} data-asur>
+  <defs>
+    <pattern id="asur-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="6" height="6" fill="#eeefec" />
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#111214" stroke-width="1.2" />
+    </pattern>
+  </defs>
+
+  <!-- wires (animated) -->
+  <g class="wires" fill="none" stroke="#111214" stroke-width="2.5" stroke-linecap="square">
+    <path class="wire" d="M150 62 V110" />
+    <path class="wire" d="M350 62 V110" />
+    <path class="wire" d="M150 140 H350" />
+    <path class="wire" d="M150 140 V190" />
+    <path class="wire" d="M350 140 V190" />
+    <path class="wire" d="M250 140 V112 H470" />
+    <path class="wire" d="M150 220 L350 220" />
+    <path class="wire" d="M150 222 V282" />
+    <path class="wire" d="M350 222 V282" />
+    <path class="wire" d="M150 312 H350" />
+    <path class="wire" d="M90 312 V360" />
+    <path class="wire" d="M250 312 V360" />
+    <path class="wire" d="M410 312 V360" />
+  </g>
+  <g class="vpn" fill="none" stroke="#111214" stroke-width="2.5" stroke-dasharray="7 6">
+    <path class="wire" d="M380 205 C 480 205 520 250 540 290" />
+    <path class="wire" d="M380 225 C 470 260 500 360 540 390" />
+  </g>
+
+  <!-- ISPs -->
+  <g class="node">
+    <rect x="96" y="28" width="108" height="34" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="150" y="50">ISP A</text>
+    <rect x="296" y="28" width="108" height="34" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="350" y="50">ISP B</text>
+  </g>
+  <!-- firewalls -->
+  <g class="node">
+    <rect x="100" y="110" width="100" height="32" fill="#111214" />
+    <text x="150" y="131" class="inv">FW 1</text>
+    <rect x="300" y="110" width="100" height="32" fill="#111214" />
+    <text x="350" y="131" class="inv">FW 2</text>
+    <rect x="430" y="96" width="96" height="32" fill="url(#asur-hatch)" stroke="#111214" stroke-width="2.5" />
+    <text x="478" y="117" class="tag">DMZ</text>
+  </g>
+  <!-- core (VRRP) -->
+  <g class="node">
+    <rect x="96" y="190" width="292" height="40" fill="#d4ff3a" stroke="#111214" stroke-width="2.5" />
+    <text x="150" y="215">Core 1</text>
+    <text x="350" y="215">Core 2</text>
+    <text x="250" y="215" class="small">VRRP, OSPF, VLANs</text>
+  </g>
+  <!-- services -->
+  <g class="node">
+    <rect x="96" y="282" width="292" height="32" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="242" y="303" class="small">Active Directory + DHCP failover</text>
+  </g>
+  <g class="node">
+    <rect x="30" y="360" width="122" height="62" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="91" y="386">Proxmox</text>
+    <text x="91" y="406" class="small">cluster + TrueNAS</text>
+    <rect x="190" y="360" width="122" height="62" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="251" y="386">PostgreSQL</text>
+    <text x="251" y="406" class="small">streaming replica</text>
+    <rect x="350" y="360" width="122" height="62" fill="#eeefec" stroke="#111214" stroke-width="2.5" />
+    <text x="411" y="386">Zabbix</text>
+    <text x="411" y="406" class="small">monitoring</text>
+  </g>
+  <!-- branches -->
+  <g class="node">
+    <rect x="520" y="272" width="100" height="40" fill="#111214" />
+    <text x="570" y="297" class="inv">Branch 1</text>
+    <rect x="520" y="372" width="100" height="40" fill="#111214" />
+    <text x="570" y="397" class="inv">Branch 2</text>
+    <text x="508" y="246" class="tag" text-anchor="end">IPSec VPN</text>
+  </g>
+  <text x="30" y="456" class="cap">HQ</text>
+</svg>
+
+<style>
+  .asur {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  text {
+    font-family: var(--text);
+    font-weight: 700;
+    font-size: 15px;
+    text-anchor: middle;
+    fill: #111214;
+  }
+  .inv {
+    fill: #eeefec;
+  }
+  .small {
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .tag {
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .cap {
+    text-anchor: start;
+    font-family: var(--display);
+    font-weight: 900;
+    font-size: 22px;
+  }
+</style>
