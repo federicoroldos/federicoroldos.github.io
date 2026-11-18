@@ -2,6 +2,7 @@
 import { Picture, Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { t, type Lang } from '../i18n';
+import { titleEm } from '../i18n/measure';
 import { profile, tandemScreens, watchScreens } from '../i18n/profile';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -26,7 +27,7 @@ const badge = img(lang === 'en' ? 'google-play-en.png' : 'google-play.png');
   <div class="stage" data-tandem-stage>
     <div class="shell stage-in">
       <div class="intro">
-        <h2 class="word wide" id="tandem-title" data-tandem-word>Tandem</h2>
+        <h2 class="word wide" id="tandem-title" data-tandem-word style={`--tw:${titleEm('Tandem')}`}>Tandem</h2>
         <p class="tag">{d.tandem.tagline}</p>
         <p class="role">{d.tandem.role}</p>
         <p class="status">{d.tandem.status}</p>
@@ -120,6 +121,7 @@ const badge = img(lang === 'en' ? 'google-play-en.png' : 'google-play.png');
     gap: 32px clamp(16px, 2vw, 32px);
   }
   .intro {
+    container-type: inline-size;
     grid-column: 1 / -1;
     display: grid;
     gap: 14px;
@@ -127,7 +129,8 @@ const badge = img(lang === 'en' ? 'google-play-en.png' : 'google-play.png');
   }
   .word {
     --w: 150;
-    font-size: clamp(4rem, 1rem + 15vw, 17rem);
+    font-size: min(17rem, calc(100cqi / var(--tw)));
+    white-space: nowrap;
     line-height: 0.8;
     color: var(--paper);
   }
@@ -259,9 +262,6 @@ const badge = img(lang === 'en' ? 'google-play-en.png' : 'google-play.png');
   .tandem:global(.is-pinned) .intro {
     grid-column: 1 / 7;
     grid-row: 1;
-  }
-  .tandem:global(.is-pinned) .word {
-    font-size: clamp(4rem, 9vw, 10rem);
   }
   .tandem:global(.is-pinned) .steps-wrap {
     grid-column: 1 / 7;

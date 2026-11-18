@@ -1,5 +1,6 @@
 ---
 import { t, type Lang } from '../i18n';
+import { titleEm } from '../i18n/measure';
 import { cvFiles } from '../i18n/profile';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,7 +10,7 @@ const order: Lang[] = lang === 'en' ? ['en', 'es'] : ['es', 'en'];
 <section class="section on-ink cv" id="cv" tabindex="-1" aria-labelledby="cv-title" data-reveal-clip>
   <div class="shell">
     <div class="section-head">
-      <h2 class="section-title wide" id="cv-title" data-widen>{d.cv.title}</h2>
+      <h2 class="section-title wide" id="cv-title" data-widen style={`--tw:${titleEm(d.cv.title)}`}>{d.cv.title}</h2>
       <p class="section-lead">{d.cv.lead}</p>
     </div>
     <ul class="rows">

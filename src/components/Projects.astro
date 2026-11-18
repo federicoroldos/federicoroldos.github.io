@@ -1,6 +1,7 @@
 ---
 import { Picture } from 'astro:assets';
 import { t, type Lang } from '../i18n';
+import { titleEm, gamesEm } from '../i18n/measure';
 import AsurDiagram from './AsurDiagram.astro';
 import ClarifiVisual from './ClarifiVisual.astro';
 import sofullImg from '../assets/projects/sofull-add.png';
@@ -14,7 +15,7 @@ const games = ['Minecraft', 'Palworld', 'Hytale'];
   <div class="pin" data-projects-pin>
     <div class="shell">
       <div class="section-head">
-        <h2 class="section-title wide" id="projects-title" data-widen>{p.title}</h2>
+        <h2 class="section-title wide" id="projects-title" data-widen style={`--tw:${titleEm(p.title)}`}>{p.title}</h2>
         <p class="section-lead">{p.lead}</p>
       </div>
     </div>
@@ -37,8 +38,8 @@ const games = ['Minecraft', 'Palworld', 'Hytale'];
               />
             )}
             {item.id === 'selfhosted' && (
-              <ul class="games" aria-hidden="true">
-                {games.map((g, i) => <li style={`--w:${[150, 95, 55][i]}`}>{g}</li>)}
+              <ul class="games" aria-hidden="true" style={`--gem:${gamesEm}`}>
+                {games.map((g, i) => <li style={`--w:${[55, 90, 130][i]}`}>{g}</li>)}
                 <li class="more">+</li>
               </ul>
             )}
@@ -99,6 +100,7 @@ const games = ['Minecraft', 'Palworld', 'Hytale'];
     padding-top: clamp(20px, 2.4vw, 32px);
   }
   .visual {
+    container-type: inline-size;
     background: var(--white);
     border: 3px solid var(--ink);
     padding: clamp(16px, 2.4vw, 36px);
@@ -137,8 +139,9 @@ const games = ['Minecraft', 'Palworld', 'Hytale'];
     font-weight: 900;
     font-variation-settings: 'wdth' var(--w);
     text-transform: uppercase;
-    font-size: clamp(2.2rem, 1rem + 3.6vw, 4.8rem);
+    font-size: calc(92cqi / var(--gem));
     line-height: 0.92;
+    white-space: nowrap;
   }
   .games .more {
     color: var(--lime);
@@ -243,6 +246,7 @@ const games = ['Minecraft', 'Palworld', 'Hytale'];
   .projects:global(.is-horizontal) .pin {
     height: 100svh;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     padding-top: calc(var(--header-h) + 8px);
     overflow: hidden;

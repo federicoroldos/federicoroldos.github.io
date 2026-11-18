@@ -239,8 +239,9 @@ function tandemPinned() {
       scrub: 0.6,
       anticipatePin: 1,
       invalidateOnRefresh: true,
-      onUpdate: () => setStep(tl.time()),
     },
+    // driven by the (smoothed) timeline, so the highlighted step always matches the visible screen
+    onUpdate: () => setStep(tl.time()),
   });
   tl.fromTo(word, { '--w': 150 }, { '--w': 56, duration: 1.2 }, 0)
     .fromTo(screens[0], { yPercent: 18 }, { yPercent: 0, duration: 1, ease: 'power2.out' }, 0);

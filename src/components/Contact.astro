@@ -1,5 +1,6 @@
 ---
 import { t, type Lang } from '../i18n';
+import { titleEm } from '../i18n/measure';
 import { profile } from '../i18n/profile';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -9,7 +10,7 @@ const f = d.contact.form;
 <section class="section contact" id="contact" tabindex="-1" aria-labelledby="contact-title">
   <div class="shell grid">
     <div class="left">
-      <h2 class="section-title wide" id="contact-title" data-widen>{d.contact.title}</h2>
+      <h2 class="section-title wide" id="contact-title" data-widen style={`--tw:${titleEm(d.contact.title)}`}>{d.contact.title}</h2>
       <p class="lead">{d.contact.lead}</p>
       <div class="direct">
         <p class="dt">{d.contact.direct}</p>
@@ -71,12 +72,10 @@ const f = d.contact.form;
     align-items: start;
   }
   .left {
+    container-type: inline-size;
     display: grid;
     gap: 24px;
     align-content: start;
-  }
-  .left .section-title {
-    font-size: clamp(3.2rem, 1rem + 8vw, 10rem);
   }
   .lead {
     font-size: var(--step-1);

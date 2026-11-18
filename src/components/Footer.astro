@@ -1,6 +1,7 @@
 ---
 import { t, type Lang } from '../i18n';
 import { profile } from '../i18n/profile';
+import { footerNameEm } from '../i18n/measure';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
@@ -8,7 +9,7 @@ const year = new Date().getFullYear();
 ---
 <footer class="on-ink foot">
   <div class="shell in">
-    <p class="big wide" aria-hidden="true">Federico Roldós</p>
+    <p class="big wide" aria-hidden="true" style={`--tw:${footerNameEm}`}>Federico Roldós</p>
     <div class="row">
       <p>© {year} {profile.name}. {d.footer.built}</p>
       <p class="links">
@@ -20,13 +21,16 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  .in {
+    container-type: inline-size;
+  }
   .foot {
     padding-block: clamp(48px, 6vw, 88px) 32px;
     overflow: hidden;
   }
   .big {
     --w: 54;
-    font-size: clamp(2.6rem, 11.4vw, 13rem);
+    font-size: calc(100cqi / var(--tw));
     line-height: 0.82;
     white-space: nowrap;
     color: var(--lime);

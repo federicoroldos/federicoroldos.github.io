@@ -1,5 +1,6 @@
 ---
 import { t, type Lang } from '../i18n';
+import { titleEm } from '../i18n/measure';
 import { tickers } from '../i18n/profile';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -8,7 +9,7 @@ const d = t(lang);
 <section class="section on-lime tracks" id="skills" tabindex="-1" aria-labelledby="skills-title" data-reveal-clip>
   <div class="shell">
     <div class="section-head">
-      <h2 class="section-title wide" id="skills-title" data-widen>{d.skills.title}</h2>
+      <h2 class="section-title wide" id="skills-title" data-widen style={`--tw:${titleEm(d.skills.title)}`}>{d.skills.title}</h2>
       <p class="section-lead">{d.skills.lead}</p>
     </div>
   </div>
@@ -113,17 +114,19 @@ const d = t(lang);
   }
   .track {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     align-content: start;
     border-top: 3px solid var(--ink);
     padding-top: 16px;
   }
   .track h3 {
-    --w: 125;
+    --w: 100;
     font-family: var(--display);
     font-weight: 900;
     font-variation-settings: 'wdth' var(--w);
-    font-size: clamp(1.6rem, 1rem + 1.4vw, 2.6rem);
+    font-size: clamp(1.5rem, 0.9rem + 1.1vw, 2.3rem);
+    overflow-wrap: anywhere;
     line-height: 0.95;
     letter-spacing: -0.01em;
   }
@@ -159,18 +162,7 @@ const d = t(lang);
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .mq {
-      white-space: normal;
-    }
-    .mq-track {
-      display: block;
-    }
-    .mq-row + .mq-row {
-      display: none;
-    }
-    .mq-row {
-      flex-wrap: wrap;
-    }
+  .skills li {
+    overflow-wrap: anywhere;
   }
 </style>

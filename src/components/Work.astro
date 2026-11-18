@@ -1,5 +1,6 @@
 ---
 import { t, type Lang } from '../i18n';
+import { titleEm } from '../i18n/measure';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const d = t(lang);
@@ -7,7 +8,7 @@ const d = t(lang);
 <section class="section work" id="work" tabindex="-1" aria-labelledby="work-title">
   <div class="shell">
     <div class="section-head">
-      <h2 class="section-title wide" id="work-title" data-widen>{d.work.title}</h2>
+      <h2 class="section-title wide" id="work-title" data-widen style={`--tw:${titleEm(d.work.title)}`}>{d.work.title}</h2>
       <p class="section-lead">{d.work.lead}</p>
     </div>
 
