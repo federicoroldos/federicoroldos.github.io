@@ -46,8 +46,8 @@ const langCode = { en: 'EN', es: 'ES' } as const;
                   return (
                     <li>
                       <span class="tr">{tr.name}</span>
-                      <a href={`/cv/${files[lang]}`} download aria-label={`${tr.name}, ${d.cv.pdfIn[lang]} (PDF)`}>{langCode[lang]}</a>
-                      <a href={`/cv/${files[other]}`} download aria-label={`${tr.name}, ${d.cv.pdfIn[other]} (PDF)`}>{langCode[other]}</a>
+                      <a href={`/cv/${files[lang]}`} download><span class="sr-only">{tr.name}, {d.cv.pdfIn[lang]}: </span>{langCode[lang]}<span class="sr-only"> (PDF)</span></a>
+                      <a href={`/cv/${files[other]}`} download><span class="sr-only">{tr.name}, {d.cv.pdfIn[other]}: </span>{langCode[other]}<span class="sr-only"> (PDF)</span></a>
                     </li>
                   );
                 })}

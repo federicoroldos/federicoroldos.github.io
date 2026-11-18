@@ -26,8 +26,8 @@ const order: Lang[] = lang === 'en' ? ['en', 'es'] : ['es', 'en'];
                   href={`/cv/${files[l]}`}
                   download
                   hreflang={l}
-                  aria-label={`${tr.name}, ${d.cv.pdfIn[l]} (PDF)`}
                 >
+                  <span class="sr-only">{tr.name}, </span>
                   <span class="lang">{d.cv.pdfIn[l]}</span>
                   <span class="kind">{d.cv.fileNote}</span>
                 </a>

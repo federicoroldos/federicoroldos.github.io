@@ -192,6 +192,8 @@ function bioLines() {
   SplitText.create(bio, {
     type: 'lines',
     mask: 'lines',
+    // lines only, words stay intact, so screen readers can read the split markup as is
+    aria: 'none',
     autoSplit: true,
     onSplit(self) {
       return gsap.from(self.lines, {
@@ -287,7 +289,19 @@ function projectsHorizontal() {
   $$('[data-panel]', track).forEach((panel) => {
     ScrollTrigger.create({ trigger: panel, containerAnimation: tween, start: 'left 62%', end: 'right 38%', toggleClass: 'lit' });
   });
+  // keyboard: when focus lands in a panel that is translated off screen, scroll the page so it slides in
+  const onFocus = (e: FocusEvent) => {
+    const panel = (e.target as Element).closest<HTMLElement>('[data-panel]');
+    const st = tween.scrollTrigger;
+    if (!panel || !st) return;
+    const progress = gsap.utils.clamp(0, 1, (panel.offsetLeft - 32) / dist());
+    const y = st.start + progress * (st.end - st.start);
+    if (lenis) lenis.scrollTo(y, { immediate: true });
+    else window.scrollTo(0, y);
+  };
+  track.addEventListener('focusin', onFocus);
   return () => {
+    track.removeEventListener('focusin', onFocus);
     sec.classList.remove('is-horizontal');
     gsap.set(track, { clearProps: 'transform' });
   };
