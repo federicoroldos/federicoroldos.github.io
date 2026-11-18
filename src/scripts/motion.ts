@@ -387,7 +387,7 @@ export function initMotion() {
     clipReveals();
   });
 
-  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 680px)', () => tandemPinned());
+  mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 760px)', () => tandemPinned());
   mm.add('(prefers-reduced-motion: no-preference) and (min-width: 1200px) and (min-height: 860px)', () => projectsHorizontal());
 
   mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
