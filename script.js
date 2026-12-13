@@ -1,570 +1,570 @@
-// roldos.site - interactivity
+;(() => {
+  'use strict'
 
-const STORAGE = { LANG: 'roldos-lang', THEME: 'roldos-theme' };
-const state = { lang: 'en', theme: 'dark' };
+  // Navigation, photos and project dialogs
+  const header = document.querySelector('header')
+  const menuButton = document.querySelector('.hamburger')
+  const nav = document.querySelector('nav')
+  const links = [...nav.querySelectorAll('a')]
+  const sections = links.map(link => document.getElementById(link.dataset.link))
 
-document.addEventListener('DOMContentLoaded', () => {
-  loadPrefs();
-  applyTheme();
-  applyLang();
-  bindToggles();
-  bindMobileMenu();
-  bindScrollSpy();
-  bindReveal();
-  bindContactForm();
-  bindTerminal();
-  bindSkillsCarousel();
-  setYear();
-});
+  function updateHeader() {
+    const position = scrollY + innerHeight * 0.35
+    header.classList.toggle('scrolled', scrollY > 32)
+    const atEnd = scrollY + innerHeight >= document.body.offsetHeight - 4
+    const current = atEnd
+      ? sections.length - 1
+      : sections.findLastIndex(section => section.offsetTop <= position)
+    links.forEach((link, i) => {
+      if (current === i) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    })
+  }
+  addEventListener('scroll', updateHeader, { passive: true })
+  addEventListener('resize', updateHeader)
+  updateHeader()
 
-function loadPrefs() {
-  const lang = localStorage.getItem(STORAGE.LANG);
-  const theme = localStorage.getItem(STORAGE.THEME);
-  if (lang === 'en' || lang === 'es') state.lang = lang;
-  if (theme === 'dark' || theme === 'light') state.theme = theme;
-}
+  function menu(open) {
+    header.classList.toggle('open', open)
+    menuButton.setAttribute('aria-expanded', String(open))
+  }
+  menuButton.addEventListener('click', event => {
+    const open = !header.classList.contains('open')
+    menu(open)
+    if (open && event.detail === 0) links[0].focus()
+  })
+  matchMedia('(max-width: 860px)').addEventListener('change', () => menu(false))
+  document.addEventListener('click', event => {
+    if (!menuButton.contains(event.target)) menu(false)
+  })
+  document.addEventListener('focusin', event => {
+    if (!header.contains(event.target)) menu(false)
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && header.classList.contains('open')) {
+      menu(false)
+      menuButton.focus()
+    }
+  })
+  const language = document.querySelector('.language a')
+  if (location.protocol === 'file:') language.href += 'index.html'
+  language.addEventListener('click', () => {
+    const current = nav.querySelector('[aria-current]')
+    language.hash =
+      scrollY + innerHeight >= document.body.offsetHeight - 10 ? '#contact' : (current?.hash ?? '')
+  })
 
-function setYear() {
-  const y = document.getElementById('year');
-  if (y) y.textContent = String(new Date().getFullYear());
-}
+  const photos = document.querySelector('#photos')
+  const cards = [...photos.querySelectorAll('.photo')]
+  const photoStatus = document.querySelector('#photo-status')
+  let currentPhoto = 0
+  photos.onclick = () => {
+    currentPhoto = (currentPhoto + 1) % cards.length
+    cards.forEach((card, index) => {
+      card.dataset.depth = String((index - currentPhoto + cards.length) % cards.length)
+      card.setAttribute('aria-hidden', String(index !== currentPhoto))
+    })
+    const description = cards[currentPhoto].querySelector('img').alt
+    photoStatus.textContent = `${description} (${currentPhoto + 1}/${cards.length})`
+  }
 
-/* ===== Theme ===== */
-function applyTheme() {
-  document.body.setAttribute('data-theme', state.theme);
-  const icon = document.getElementById('themeIcon');
-  if (icon) icon.className = state.theme === 'dark' ? 'fas fa-moon' : 'fas fa-sun';
-}
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+  function drawLogo(button) {
+    if (!reducedMotion.matches && button.matches('[aria-controls="rold"], [aria-controls="tandem"]')) {
+      button.classList.add('drawing')
+    }
+  }
 
-function toggleTheme() {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem(STORAGE.THEME, state.theme);
-  applyTheme();
-}
-
-/* ===== Language ===== */
-function applyLang() {
-  document.body.setAttribute('data-lang', state.lang);
-  document.documentElement.setAttribute('lang', state.lang);
-  document.querySelectorAll('[data-i18n-en]').forEach(el => {
-    const next = el.getAttribute(`data-i18n-${state.lang}`);
-    if (next != null) el.textContent = next;
-  });
-  const label = document.getElementById('langLabel');
-  if (label) label.textContent = state.lang === 'en' ? 'ES' : 'EN';
-}
-
-function toggleLang() {
-  state.lang = state.lang === 'en' ? 'es' : 'en';
-  localStorage.setItem(STORAGE.LANG, state.lang);
-  applyLang();
-}
-
-function bindToggles() {
-  const lang = document.getElementById('langToggle');
-  const theme = document.getElementById('themeToggle');
-  if (lang) lang.addEventListener('click', toggleLang);
-  if (theme) theme.addEventListener('click', toggleTheme);
-}
-
-/* ===== Mobile menu ===== */
-function bindMobileMenu() {
-  const btn = document.getElementById('menuToggle');
-  const links = document.getElementById('navLinks');
-  if (!btn || !links) return;
-  btn.addEventListener('click', () => links.classList.toggle('open'));
-  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
-}
-
-/* ===== Scroll spy ===== */
-function bindScrollSpy() {
-  const links = Array.from(document.querySelectorAll('.nav-links a'));
-  const sections = links
-    .map(a => document.querySelector(a.getAttribute('href')))
-    .filter(Boolean);
-
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
+  for (const button of document.querySelectorAll('.project')) {
+    const dialog = document.getElementById(button.getAttribute('aria-controls'))
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') drawLogo(button)
+    })
+    button.addEventListener('focus', () => {
+      if (button.matches(':focus-visible') && !dialog.open) drawLogo(button)
+    })
+    const finish = event => {
+      if (event.animationName === 'autocomplete' || event.animationName === 'dot-hop') {
+        button.classList.remove('drawing')
       }
-    });
-  }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
-
-  sections.forEach(s => obs.observe(s));
-}
-
-/* ===== Reveal on scroll ===== */
-function bindReveal() {
-  const targets = document.querySelectorAll(
-    '.section-head, .tl-item, .case, .mini-list, .cert-list, .edu-card, .skill-block, .info-card, .stats, .contact-form, .contact-side'
-  );
-  targets.forEach(el => el.classList.add('reveal'));
-
-  const obs = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        obs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.12 });
-
-  targets.forEach(el => obs.observe(el));
-}
-
-/* ===== Interactive terminal (easter egg) ===== */
-function bindTerminal() {
-  const terminal = document.getElementById('terminal');
-  const body = document.getElementById('terminalBody');
-  const output = document.getElementById('termOutput');
-  const input = document.getElementById('termInput');
-  const before = document.getElementById('termBefore');
-  const after = document.getElementById('termAfter');
-  if (!terminal || !body || !output || !input || !before || !after) return;
-
-  function syncCursor() {
-    const val = input.value;
-    const start = input.selectionStart != null ? input.selectionStart : val.length;
-    const end = input.selectionEnd != null ? input.selectionEnd : start;
-    before.textContent = val.slice(0, start);
-    after.textContent = val.slice(end);
-  }
-
-  ['input', 'keyup', 'click', 'select', 'focus'].forEach(evt => input.addEventListener(evt, syncCursor));
-  syncCursor();
-
-  // Lock the terminal to its initial content height so it ends
-  // right at the prompt and never resizes when output scrolls.
-  function lockHeight() {
-    if (output.childElementCount > 0) return;
-    body.style.height = 'auto';
-    const h = body.scrollHeight;
-    body.style.height = h + 'px';
-  }
-  lockHeight();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { lockHeight(); measureLine(); });
-  window.addEventListener('resize', () => { lockHeight(); measureLine(); });
-
-  // Stepped wheel scrolling: jump whole lines instantly like a real
-  // console, bypassing the browser's smooth wheel animation.
-  let wheelX = 0, wheelY = 0, lineH = 0;
-  function measureLine() {
-    const lh = parseFloat(getComputedStyle(body).lineHeight);
-    lineH = Number.isFinite(lh) && lh > 0 ? lh : 21;
-  }
-  measureLine();
-  body.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return; // let pinch-zoom through
-    e.preventDefault();
-    if (!lineH) measureLine();
-    const unit = e.deltaMode === 1 ? lineH : e.deltaMode === 2 ? body.clientHeight : 1;
-    wheelY += e.deltaY * unit;
-    wheelX += e.deltaX * unit;
-    const stepY = Math.trunc(wheelY / lineH);
-    const stepX = Math.trunc(wheelX / lineH);
-    if (stepY !== 0) { wheelY -= stepY * lineH; body.scrollTop += stepY * lineH; }
-    if (stepX !== 0) { wheelX -= stepX * lineH; body.scrollLeft += stepX * lineH; }
-  }, { passive: false });
-
-  const history = [];
-  let hIndex = -1;
-
-  const PROFILE_HTML = `<pre class="t-code"><span class="t-brace">{</span>\n` +
-    `  <span class="t-key">"role"</span>:     <span class="t-str">"Software Engineer"</span>,\n` +
-    `  <span class="t-key">"location"</span>: <span class="t-str">"Montevideo, UY"</span>,\n` +
-    `  <span class="t-key">"focus"</span>:    [<span class="t-str">"Backend"</span>, <span class="t-str">"DevOps"</span>, <span class="t-str">"Full-Stack"</span>],\n` +
-    `  <span class="t-key">"stack"</span>:    [<span class="t-str">"Java"</span>, <span class="t-str">"Python"</span>, <span class="t-str">"TS"</span>, <span class="t-str">"React"</span>],\n` +
-    `  <span class="t-key">"languages"</span>:[<span class="t-str">"ES"</span>, <span class="t-str">"EN (C1)"</span>, <span class="t-str">"FI (A1)"</span>],\n` +
-    `  <span class="t-key">"open_to"</span>:  <span class="t-str">"internships, full-time, freelance"</span>\n` +
-    `<span class="t-brace">}</span></pre>`;
-
-  terminal.addEventListener('click', () => {
-    const sel = window.getSelection();
-    if (sel && sel.toString().length > 0) return;
-    input.focus();
-  });
-
-  const COMMANDS = ['help', 'whoami', 'cat', 'ls', 'pwd', 'echo', 'date', 'uname', 'open', 'theme', 'clear', 'secret', 'hire', 'sudo', 'exit'];
-  const FILES = ['profile.json', 'README.md', 'contact.txt', 'secret.txt', 'projects/'];
-  const SITES = ['github', 'linkedin', 'email'];
-  const THEMES = ['dark', 'light'];
-  let lastTab = null;
-
-  function longestCommonPrefixLen(strs) {
-    if (strs.length === 0) return 0;
-    let len = strs[0].length;
-    for (let i = 1; i < strs.length; i++) {
-      let j = 0;
-      while (j < len && j < strs[i].length && strs[i][j] === strs[0][j]) j++;
-      len = j;
-      if (len === 0) break;
     }
-    return len;
-  }
-
-  function complete() {
-    const val = input.value;
-    const start = input.selectionStart != null ? input.selectionStart : val.length;
-    const end = input.selectionEnd != null ? input.selectionEnd : start;
-    const left = val.slice(0, start);
-    const right = val.slice(end);
-    const tok = left.match(/[^\s]*$/);
-    const current = tok ? tok[0] : '';
-    const tokenStart = left.length - current.length;
-    const beforeToken = left.slice(0, tokenStart);
-    const isFirst = beforeToken.trim() === '';
-    let pool;
-    if (isFirst) {
-      pool = COMMANDS;
-    } else {
-      const cmd = (beforeToken.trim().split(/\s+/)[0] || '').toLowerCase();
-      if (cmd === 'cat') pool = FILES;
-      else if (cmd === 'open') pool = SITES;
-      else if (cmd === 'theme') pool = THEMES;
-      else return;
+    button.addEventListener('animationend', finish)
+    button.addEventListener('animationcancel', finish)
+    button.onclick = () => {
+      dialog.showModal()
+      dialog.scrollTop = 0
     }
-    const low = current.toLowerCase();
-    const matches = pool.filter(c => c.toLowerCase().startsWith(low));
-    if (matches.length === 0) { lastTab = null; return; }
-    if (matches.length === 1) {
-      const rep = matches[0] + (isFirst ? ' ' : '');
-      const newLeft = left.slice(0, tokenStart) + rep;
-      input.value = newLeft + right;
-      const pos = newLeft.length;
-      try { input.setSelectionRange(pos, pos); } catch (_) {}
-      syncCursor();
-      lastTab = null;
-      return;
-    }
-    const lcp = longestCommonPrefixLen(matches.map(s => s.toLowerCase()));
-    if (lcp > current.length) {
-      const rep = matches[0].slice(0, lcp);
-      const newLeft = left.slice(0, tokenStart) + rep;
-      input.value = newLeft + right;
-      const pos = newLeft.length;
-      try { input.setSelectionRange(pos, pos); } catch (_) {}
-      syncCursor();
-      lastTab = null;
-      return;
-    }
-    const key = left + '|' + tokenStart;
-    if (lastTab && lastTab.key === key) {
-      printOut(matches.join('  '));
-      scrollDown();
-      lastTab = null;
-    } else {
-      lastTab = { key };
+    dialog.onclick = event => {
+      if (event.target === dialog) dialog.close()
     }
   }
 
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      complete();
-      return;
-    }
-    lastTab = null;
-    if (e.key === 'Enter') {
-      run(input.value);
-      input.value = '';
-      hIndex = -1;
-      syncCursor();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      if (history.length === 0) return;
-      if (hIndex === -1) hIndex = history.length - 1;
-      else if (hIndex > 0) hIndex -= 1;
-      input.value = history[hIndex] || '';
-      requestAnimationFrame(() => { input.setSelectionRange(input.value.length, input.value.length); syncCursor(); });
-      syncCursor();
-    } else if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      if (hIndex === -1) return;
-      hIndex += 1;
-      input.value = hIndex >= history.length ? (hIndex = -1, '') : history[hIndex];
-      requestAnimationFrame(() => { try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {} syncCursor(); });
-      syncCursor();
-    } else if (e.key === 'l' && e.ctrlKey) {
-      e.preventDefault();
-      output.innerHTML = '';
-    } else if (e.key === 'c' && e.ctrlKey) {
-      e.preventDefault();
-      echoLine(input.value + '^C');
-      input.value = '';
-      syncCursor();
-    } else if (e.key === 'u' && e.ctrlKey) {
-      e.preventDefault();
-      input.value = '';
-      syncCursor();
-    }
-  });
-
-  function scrollDown() {
-    body.scrollTop = body.scrollHeight;
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
-
-  function echoLine(cmd) {
-    const p = document.createElement('p');
-    p.className = 'term-line term-echo';
-    const prompt = document.createElement('span');
-    prompt.className = 'prompt';
-    prompt.textContent = '$';
-    p.appendChild(prompt);
-    p.appendChild(document.createTextNode(' ' + cmd));
-    output.appendChild(p);
-  }
-
-  function printOut(text, cls) {
-    const p = document.createElement('p');
-    p.className = 'term-line ' + (cls || 'term-out');
-    p.textContent = text;
-    output.appendChild(p);
-  }
-
-  function printHtml(html) {
-    const div = document.createElement('div');
-    div.innerHTML = html;
-    while (div.firstChild) output.appendChild(div.firstChild);
-  }
-
-  function run(raw) {
-    const cmdLine = raw.replace(/\s+/g, ' ').trim();
-    echoLine(raw.trim() === '' ? '' : raw.trim());
-    if (cmdLine === '') { scrollDown(); return; }
-    history.push(cmdLine);
-    if (history.length > 50) history.shift();
-
-    const parts = cmdLine.split(' ');
-    const base = parts[0].toLowerCase();
-    const args = parts.slice(1);
-    const rest = args.join(' ');
-    const restLower = rest.toLowerCase();
-
-    switch (base) {
-      case 'help':
-        printOut('available commands:');
-        printOut('  whoami              who are you?');
-        printOut('  cat profile.json    view profile');
-        printOut('  ls                  list files');
-        printOut('  pwd                 where am I?');
-        printOut('  echo <text>         say something');
-        printOut('  date                current date');
-        printOut('  open <site>         github | linkedin | email');
-        printOut('  theme <dark|light>  switch site theme');
-        printOut('  clear               clear terminal');
-        break;
-      case 'whoami':
-        printOut('federico-roldos');
-        break;
-      case 'pwd':
-        printOut('/home/federico');
-        break;
-      case 'ls':
-      case 'dir':
-      case 'll':
-        printOut('profile.json  README.md  contact.txt  secret.txt  projects/');
-        break;
-      case 'cat':
-        if (!rest) { printOut('usage: cat <file>', 'term-err'); break; }
-        if (restLower === 'profile.json') printHtml(PROFILE_HTML);
-        else if (restLower === 'secret.txt') printOut('You found the easter egg. Curious people who poke at terminals are exactly who I like working with — reach me at federicoroldos1@gmail.com');
-        else if (restLower === 'contact.txt') printOut('email: federicoroldos1@gmail.com | github: github.com/federicoroldos | linkedin: linkedin.com/in/federicoroldos');
-        else if (restLower === 'readme.md' || restLower === 'readme') printOut('roldos.site — built with HTML, CSS and JS. Hosted on GitHub Pages. This terminal is real, try "help".');
-        else if (restLower === 'projects/' || restLower === 'projects') printOut('cat: projects/: Is a directory', 'term-err');
-        else printOut(`cat: ${args[0]}: No such file or directory`, 'term-err');
-        break;
-      case 'echo':
-        printOut(rest);
-        break;
-      case 'date':
-        printOut(new Date().toString());
-        break;
-      case 'uname':
-        printOut(restLower.includes('-a') ? 'Linux roldos.site 6.9.0-federico x86_64 GNU/Linux' : 'Linux');
-        break;
-      case 'open':
-        if (!rest) { printOut('usage: open <github|linkedin|email>', 'term-err'); break; }
-        if (restLower === 'github') { printOut('opening github.com/federicoroldos ...'); window.open('https://github.com/federicoroldos', '_blank', 'noopener'); }
-        else if (restLower === 'linkedin') { printOut('opening linkedin.com/in/federicoroldos ...'); window.open('https://www.linkedin.com/in/federicoroldos/', '_blank', 'noopener'); }
-        else if (restLower === 'email' || restLower === 'mail') { printOut('opening federicoroldos1@gmail.com ...'); window.location.href = 'mailto:federicoroldos1@gmail.com'; }
-        else printOut(`open: unknown site "${args[0]}" — try github, linkedin or email`, 'term-err');
-        break;
-      case 'theme':
-        if (restLower === 'dark' || restLower === 'light') {
-          state.theme = restLower;
-          localStorage.setItem(STORAGE.THEME, state.theme);
-          applyTheme();
-          printOut(`theme set to ${restLower}`);
-        } else {
-          printOut('usage: theme <dark|light>', 'term-err');
-        }
-        break;
-      case 'sudo':
-        if (restLower === 'hire federico' || restLower === 'hire') printOut('Permission granted. Start here: federicoroldos1@gmail.com');
-        else printOut("user 'guest' is not in the sudoers file. This incident will be reported.", 'term-err');
-        break;
-      case 'rm':
-        printOut('Nice try. This filesystem is indestructible.', 'term-err');
-        break;
-      case 'exit':
-      case 'quit':
-      case 'logout':
-        printOut('There is no escape. You live in this terminal now.');
-        break;
-      case 'vim':
-      case 'vi':
-      case 'nano':
-      case 'emacs':
-      case 'code':
-        printOut("No editors here. Only raw terminal energy. Try 'cat secret.txt'.");
-        break;
-      case 'hello':
-      case 'hi':
-      case 'hey':
-      case 'hola':
-      case 'moi':
-      case 'terve':
-        printOut("Hey! Nice to meet you. Type 'help' to look around.");
-        break;
-      case 'hire':
-      case 'hireme':
-      case 'hire-me':
-        printOut('Great choice. Email me: federicoroldos1@gmail.com');
-        break;
-      case 'secret':
-      case 'xyzzy':
-      case 'konami':
-        printOut("Close. Try 'cat secret.txt'.");
-        break;
-      case 'clear':
-        output.innerHTML = '';
-        break;
-      default:
-        printOut(`command not found: ${parts[0]} — try 'help'`, 'term-err');
-    }
-    scrollDown();
-  }
-}
-
-/* ===== Contact form (FormSubmit ajax) ===== */
-function bindContactForm() {
-  const form = document.getElementById('contactForm');
-  const status = document.getElementById('formStatus');
-  if (!form) return;
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const endpoint = form.getAttribute('data-endpoint');
-    if (!endpoint) return;
-
-    const data = Object.fromEntries(new FormData(form).entries());
-    if (data._honey) return;
-
-    const submitBtn = form.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.disabled = true;
-    showStatus('', false);
-
+  const copy = document.querySelector('#copy')
+  const feedback = document.querySelector('#copy-feedback')
+  let clear
+  copy.onclick = async () => {
+    const email = document.querySelector('.email a')
     try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
-      });
-      if (!res.ok) throw new Error('Network error');
-      form.reset();
-      showStatus(state.lang === 'es' ? '¡Mensaje enviado! Te responderé pronto.' : 'Message sent! I will get back to you soon.', true);
-    } catch (err) {
-      showStatus(state.lang === 'es' ? 'No se pudo enviar el mensaje. Probá de nuevo o escribime por correo.' : 'Could not send the message. Please try again or email me directly.', false, true);
-    } finally {
-      if (submitBtn) submitBtn.disabled = false;
+      await navigator.clipboard.writeText(email.textContent.trim())
+      copy.classList.add('copied')
+      feedback.textContent = feedback.dataset.done
+    } catch {
+      const selection = window.getSelection()
+      selection.selectAllChildren(email)
+      feedback.textContent = feedback.dataset.failed
     }
-  });
-
-  function showStatus(msg, success, isError) {
-    if (!status) return;
-    if (!msg) { status.hidden = true; status.textContent = ''; status.className = 'form-status'; return; }
-    status.hidden = false;
-    status.textContent = msg;
-    status.className = 'form-status ' + (success ? 'success' : (isError ? 'error' : ''));
+    clearTimeout(clear)
+    clear = window.setTimeout(() => {
+      feedback.textContent = ''
+      copy.classList.remove('copied')
+    }, 2600)
   }
-}
 
-/* ===== Skills 3D carousel ===== */
-function bindSkillsCarousel() {
-  const stage = document.getElementById('skillsStage');
-  const ring = document.getElementById('skillsRing');
-  if (!stage || !ring) return;
-  const items = Array.from(ring.children).filter(el => el.classList.contains('skill-item'));
-  const N = items.length;
-  if (N === 0) return;
-  stage.classList.add('skills-3d');
-
-  const step = 360 / N;
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function layout() {
-    const w = items[0].offsetWidth || 122;
-    const radius = Math.round((w + 56) / (2 * Math.tan(Math.PI / N)));
-    items.forEach((item, i) => {
-      item.style.transform = `rotateY(${(i * step).toFixed(2)}deg) translateZ(${radius}px)`;
-    });
-  }
-  layout();
-  window.addEventListener('resize', layout);
-
-  let rotation = 0;
-  let velocity = 0; // extra deg/sec from mouse interaction
-  const AUTO = reduceMotion ? 0 : 12; // deg/sec auto-spin
-  let last = performance.now();
-  let dragging = false;
-  let hovering = false;
-  let lastX = 0;
-
-  function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    const speed = (hovering && !dragging ? 0 : AUTO) + velocity; // pause on hover so icons sit crisp
-    rotation = (rotation + speed * dt) % 360;
-    velocity *= Math.pow(0.12, dt);
-    if (Math.abs(velocity) < 0.05) velocity = 0;
-    ring.style.transform = `rotateX(1deg) rotateY(${rotation.toFixed(2)}deg)`;
-    for (let i = 0; i < N; i++) {
-      const rel = (((i * step + rotation) % 360) + 360) % 360;
-      const depth = (Math.cos(rel * Math.PI / 180) + 1) / 2; // 1 front, 0 back
-      items[i].style.opacity = (0.25 + 0.75 * depth).toFixed(2);
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) {
+            const project = target.closest('.project')
+            if (project) drawLogo(project)
+            else target.classList.add('revealed')
+            observer.unobserve(target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -5% 0px' },
+    )
+    // Let the banner enter before starting its animation, especially on tall touch screens.
+    for (const target of document.querySelectorAll('[data-reveal], .tandem-copy svg, .rold-type')) {
+      observer.observe(target)
     }
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
 
-  // Drag to spin (with fling)
-  stage.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    lastX = e.clientX;
-    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-  });
-  stage.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    rotation = (rotation + dx * 0.3) % 360;
-    velocity = dx * 10;
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(evt => stage.addEventListener(evt, () => { dragging = false; }));
-  stage.addEventListener('pointerenter', () => { hovering = true; });
-  stage.addEventListener('pointerleave', () => { hovering = false; });
+  // Landscape movement
+  // Move the whole photograph with the pointer and scroll. Leave the pixels untouched.
+  function animateLandscape(hero, reduced) {
+    const scenery = hero.querySelector('.landscape')
+    const intro = hero.querySelector('.intro')
+    let frame = 0,
+      visible = false
+    let pointerX = 0,
+      pointerY = 0,
+      x = 0,
+      y = 0
+    let motion = 0
 
-  // Mouse wheel to spin faster
-  stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
-    const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    rotation = (rotation + delta * 0.12) % 360;
-    velocity += delta * 0.5;
-  }, { passive: false });
-}
+    function measure() {
+      // At 1:1 resolution, keep the crossfade and scroll without magnifying the photo.
+      const fit = Math.min(3840 / scenery.clientWidth, 2160 / scenery.clientHeight) / devicePixelRatio
+      // The combined pointer, scroll and transition zoom peaks just below 1.20.
+      motion = Math.max(0, Math.min(1, (fit - 1) / 0.2))
+      scenery.style.setProperty('--entry-scale', String(1 + motion * 0.065))
+      sync()
+    }
+
+    function draw() {
+      frame = 0
+      x += (pointerX - x) * 0.07
+      y += (pointerY - y) * 0.07
+      const progress = Math.min(1, Math.max(0, scrollY / hero.offsetHeight))
+      const scale = 1 + motion * (Math.max(Math.abs(x), Math.abs(y)) * 0.034 + progress * 0.09)
+      scenery.style.transform = `translate3d(${x * motion * 6}px, ${progress * 0.16 * hero.offsetHeight + y * motion * 4}px, 0) scale(${scale})`
+      intro.style.transform = `translate3d(0, ${progress * -36}px, 0)`
+      intro.style.opacity = String(Math.min(1, 1.65 - progress * 2.7))
+      if (Math.abs(pointerX - x) + Math.abs(pointerY - y) > 0.001) sync()
+    }
+
+    function sync() {
+      if (visible && !reduced.matches && !document.hidden) {
+        if (!frame) frame = requestAnimationFrame(draw)
+      } else {
+        cancelAnimationFrame(frame)
+        frame = 0
+        if (reduced.matches) {
+          scenery.style.transform = intro.style.transform = intro.style.opacity = ''
+        }
+      }
+    }
+    hero.addEventListener('pointermove', event => {
+      if (!motion || event.pointerType !== 'mouse' || hero.clientWidth <= 620) return
+      pointerX = (2 * event.clientX) / hero.clientWidth - 1
+      pointerY = (2 * event.clientY) / hero.clientHeight - 1
+      sync()
+    })
+    hero.addEventListener('pointerleave', () => {
+      pointerX = pointerY = 0
+      sync()
+    })
+    addEventListener('scroll', sync, { passive: true })
+    new ResizeObserver(measure).observe(scenery)
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(hero)
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener('change', sync)
+  }
+
+  // Globe and travel route
+  const rad = Math.PI / 180
+  const { sin, cos, PI } = Math
+
+  function unit(lon, lat) {
+    return [cos(lat * rad) * sin(lon * rad), sin(lat * rad), cos(lat * rad) * cos(lon * rad)]
+  }
+  const places = [unit(-56.16, -34.9), unit(29.76, 62.6), unit(126.98, 37.56)]
+  const routes = places.slice(1).map((end, i) => {
+    const start = places[i]
+    return Array.from({ length: 80 }, (_, j) => {
+      const t = j / 79
+      const v = start.map((a, k) => a * (1 - t) + end[k] * t)
+      const scale = (1 + 0.16 * sin(t * PI)) / Math.hypot(...v)
+      return v.map(a => a * scale)
+    })
+  })
+
+  function startGlobe(canvas, reduced) {
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+    const land = landCoordinates.map(([lon, lat]) => unit(lon, lat))
+    let angle = -0.43,
+      tilt = 0.13,
+      visible = false
+    let drag = null
+    let lastTime = 0,
+      frame = 0,
+      size = 0
+    let resumeAt = 0
+
+    function paint(ms) {
+      const c = ctx
+      const d = canvas.clientWidth
+      if (!d) return
+      const radius = d * 0.406
+      const scale = Math.min(2, devicePixelRatio)
+      if (size !== d) {
+        size = d
+        canvas.width = canvas.height = d * scale
+        c.setTransform(scale, 0, 0, scale, 0, 0)
+      }
+      const cx = cos(angle),
+        sx = sin(angle),
+        cy = cos(tilt),
+        sy = sin(tilt)
+      const project = ([x, y, z]) => {
+        const depth = z * cx + x * sx
+        return [
+          d / 2 + radius * (x * cx - z * sx),
+          d / 2 + radius * (depth * sy - y * cy),
+          depth * cy + y * sy,
+        ]
+      }
+      function circle(x, y, r) {
+        c.beginPath()
+        c.arc(x, y, r, 0, 2 * PI)
+      }
+
+      c.clearRect(0, 0, d, d)
+      c.lineWidth = 1
+      c.strokeStyle = '#8bb7ff49'
+      circle(d / 2, d / 2, radius)
+      c.stroke()
+      c.strokeStyle = '#75aaff20'
+      for (let i = -60; i <= 60; i += 30) {
+        c.beginPath()
+        for (let lon = -180; lon <= 180; lon += 3) {
+          const [x, y, z] = project(unit(lon, i))
+          if (z >= 0) c.lineTo(x, y)
+          else c.moveTo(x, y)
+        }
+        c.stroke()
+      }
+      c.fillStyle = '#abc8ff'
+      c.beginPath()
+      const pointSize = Math.max(0.62, d / 255)
+      for (const p of land) {
+        const [x, y, z] = project(p)
+        if (z <= 0) continue
+        const r = pointSize * (0.46 + 0.54 * z)
+        c.moveTo(x + r, y)
+        c.arc(x, y, r, 0, 2 * PI)
+      }
+      c.fill()
+      c.strokeStyle = '#ffad7cc9'
+      c.fillStyle = '#ff9864'
+      c.lineWidth = 1.25
+      for (const points of routes) {
+        c.beginPath()
+        points.forEach((p, i) => {
+          const [x, y, z] = project(p)
+          if (i && z >= 0) c.lineTo(x, y)
+          else c.moveTo(x, y)
+        })
+        c.stroke()
+        const [x, y, z] = project(points[Math.floor(ms / 50) % points.length])
+        if (z > 0) {
+          circle(x, y, 2.5)
+          c.fill()
+        }
+      }
+      for (const place of places) {
+        const [x, y, z] = project(place)
+        if (z < 0) continue
+        circle(x, y, 4)
+        c.fill()
+        circle(x, y, 7 + 2 * sin(ms / 450))
+        c.stroke()
+      }
+    }
+
+    function tick(ms) {
+      frame = requestAnimationFrame(tick)
+      if (ms - lastTime < 32) return
+      if (!drag && ms > resumeAt) angle += Math.min(40, ms - lastTime) * 0.000123
+      lastTime = ms
+      paint(ms)
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      if (!visible || document.hidden) return
+      if (reduced.matches) paint(0)
+      else frame = requestAnimationFrame(tick)
+    }
+    canvas.addEventListener('pointerdown', event => {
+      canvas.setPointerCapture(event.pointerId)
+      drag = { x: event.clientX, y: event.clientY, angle, tilt }
+    })
+    canvas.addEventListener('pointermove', e => {
+      if (!drag) return
+      angle = drag.angle + ((drag.x - e.clientX) * 4) / size
+      tilt = Math.max(-1.1, Math.min(1.1, drag.tilt + ((e.clientY - drag.y) * 3) / size))
+      if (reduced.matches) paint(0)
+    })
+    canvas.addEventListener('lostpointercapture', () => {
+      drag = null
+      resumeAt = performance.now() + 1750
+    })
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      sync()
+    }).observe(canvas)
+    new ResizeObserver(sync).observe(canvas)
+    document.addEventListener('visibilitychange', sync)
+    reduced.addEventListener('change', sync)
+  }
+
+  // Lo-fi audio
+  // 66 BPM, two bars per chord. Bass and upper voices move by at most a whole tone.
+  const beat = 60 / 66
+  const pitch = midi => 440 * 2 ** ((midi - 69) / 12)
+  const changes = [
+    [41, 57, 60, 64], // Fmaj7
+    [40, 55, 59, 62], // Em7
+    [38, 53, 57, 60], // Dm7
+    [40, 55, 59, 62], // Em7
+  ]
+
+  function createTrack(ctx) {
+    const output = ctx.createGain()
+    output.gain.value = 0
+    output.connect(ctx.destination)
+    const mix = ctx.createBiquadFilter()
+    mix.type = 'lowpass'
+    mix.frequency.value = 2050
+    mix.Q.value = -3
+    mix.connect(output)
+
+    const keys = ctx.createGain()
+    keys.connect(mix)
+    // A diffuse, dark stereo room lets the keys decay without repeating a phrase.
+    const room = ctx.createConvolver()
+    const tail = ctx.createBuffer(2, Math.floor(ctx.sampleRate * 1.75), ctx.sampleRate)
+    for (let channel = 0; channel < 2; channel++) {
+      const data = tail.getChannelData(channel)
+      let sample = 0
+      for (let i = 0; i < data.length; i++) {
+        const t = i / ctx.sampleRate
+        sample += 0.12 * (Math.random() * 2 - 1 - sample)
+        data[i] = sample * Math.min(1, t * 26) * Math.exp(-4.4 * t)
+      }
+    }
+    room.buffer = tail
+    const wet = ctx.createGain()
+    wet.gain.value = 0.18
+    keys.connect(room).connect(wet).connect(mix)
+
+    const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
+    const samples = noise.getChannelData(0)
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1
+
+    function brush(at, hz, volume, length) {
+      const source = ctx.createBufferSource()
+      source.buffer = noise
+      const band = ctx.createBiquadFilter()
+      band.type = 'bandpass'
+      band.frequency.value = hz
+      band.Q.value = 1.05
+      const amp = ctx.createGain()
+      amp.gain.setValueAtTime(0, at)
+      amp.gain.linearRampToValueAtTime(volume, at + 0.013)
+      amp.gain.exponentialRampToValueAtTime(0.0001, at + length)
+      source.connect(band).connect(amp).connect(mix)
+      source.start(at, Math.random() * 0.6, length)
+    }
+
+    function tone(bus, at, hz, volume, length, attack, slideTo = 0) {
+      const osc = ctx.createOscillator()
+      const amp = ctx.createGain()
+      osc.frequency.setValueAtTime(hz, at)
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, at + 0.075)
+      amp.gain.setValueAtTime(0, at)
+      amp.gain.linearRampToValueAtTime(volume, at + attack)
+      amp.gain.exponentialRampToValueAtTime(volume * 0.25, at + length * 0.74)
+      amp.gain.exponentialRampToValueAtTime(0.00001, at + length)
+      osc.connect(amp).connect(bus)
+      osc.start(at)
+      osc.stop(at + length)
+    }
+
+    function bar(start, index, scene) {
+      const [root, ...chord] = changes[Math.floor(index / 2) % changes.length]
+      const second = index % 2 === 1
+      // Soft downbeats, a late backbeat and only a couple of offbeat brushes.
+      tone(mix, start, 92, 0.165, 0.42, 0.009, 53)
+      if (index % 8 !== 7) tone(mix, start + beat * (second ? 2.53 : 2), 86, 0.12, 0.34, 0.011, 53)
+      for (const pos of [1, 3]) {
+        const at = start + beat * pos + 0.043
+        tone(mix, at, 168, 0.038, 0.2, 0.01, 153)
+        brush(at, 1050, 0.105, 0.28)
+      }
+      brush(start + beat * 0.56, 1940, 0.029, 0.14)
+      if (!second) brush(start + beat * 2.56, 1810, 0.021, 0.17)
+
+      // The bass holds its register. No octave jumps or treble lead.
+      const bass = pitch(root)
+      tone(mix, start + 0.078, bass, second ? 0.082 : 0.1, beat * 3.55, 0.076)
+      tone(mix, start + 0.078, bass * 2, 0.026, beat * 2.9, 0.083)
+      if (second) return
+
+      // A soft electric piano voicing with a short, muted tine and a long release.
+      // Only the room depth changes between landscapes, never the number of notes.
+      wet.gain.setTargetAtTime([0.17, 0.23, 0.19][scene], start, 0.75)
+      chord.forEach((note, i) => {
+        const at = start + 0.086 + 0.012 * i
+        const hz = pitch(note) * (1 + 0.0009 * Math.sin(index + i))
+        const level = [0.058, 0.051, 0.042][i]
+        tone(keys, at, hz, level, beat * 8.15, 0.067)
+        tone(keys, at, hz * 2.003, level * 0.14, beat * 2.6, 0.048)
+        tone(keys, at, hz * 3.01, level * 0.045, 0.62, 0.033)
+      })
+    }
+    return { output, bar }
+  }
+
+  function soundscape(button) {
+    if (!window.AudioContext) {
+      button.hidden = true
+      return () => {}
+    }
+    let context
+    let track
+    let scene = 0,
+      next = 0,
+      index = 0
+    let timer, stop
+
+    // Schedule against the audio clock so busy animation frames don't move the beat.
+    function schedule() {
+      const now = context.currentTime
+      if (next < now) next = now + 0.04
+      if (next < now + 0.6) {
+        track.bar(next, index++, scene)
+        next += beat * 4
+      }
+      timer = window.setTimeout(schedule, 180)
+    }
+
+    function sync() {
+      if (!context) return
+      clearTimeout(timer)
+      clearTimeout(stop)
+      const playing = button.getAttribute('aria-pressed') === 'true' && !document.hidden
+      const volume = track.output.gain
+      volume.setTargetAtTime(playing ? 0.55 : 0, context.currentTime, 0.045)
+      if (playing) {
+        void context.resume()
+        schedule()
+      } else {
+        stop = window.setTimeout(() => context.suspend(), 260)
+      }
+    }
+
+    button.onclick = () => {
+      if (!context) {
+        context = new AudioContext()
+        track = createTrack(context)
+        next = context.currentTime + 0.04
+      }
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'))
+      sync()
+    }
+    document.addEventListener('visibilitychange', sync)
+    return index => {
+      scene = index
+    }
+  }
+
+  // Landscape controls and initialization
+
+  const hero = document.querySelector('#home')
+  const images = [...hero.querySelectorAll('.scene')]
+  const cities = [...hero.querySelectorAll('.city')]
+  const sound = soundscape(document.querySelector('#sound'))
+  let scene = 0
+
+  function changeScene(direction) {
+    images[scene].classList.remove('active')
+    cities[scene].hidden = true
+    scene = (scene + direction + images.length) % images.length
+    images[scene].classList.add('active')
+    cities[scene].hidden = false
+    sound(scene)
+  }
+  hero.querySelector('#previous').onclick = () => changeScene(-1)
+  hero.querySelector('#next').onclick = () => changeScene(1)
+  addEventListener('keydown', event => {
+    if (
+      scrollY > hero.offsetHeight * 0.5 ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      document.querySelector('dialog[open],.header.open') ||
+      event.target instanceof HTMLInputElement
+    )
+      return
+    if (event.key === 'ArrowRight') changeScene(1)
+    if (event.key === 'ArrowLeft') changeScene(-1)
+  })
+  let origin = null
+  hero.addEventListener(
+    'touchstart',
+    event => {
+      origin = event.touches.length === 1 ? event.touches[0] : null
+    },
+    { passive: true },
+  )
+  hero.addEventListener(
+    'touchend',
+    event => {
+      if (!origin) return
+      const dx = origin.clientX - event.changedTouches[0].clientX
+      const dy = origin.clientY - event.changedTouches[0].clientY
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 2) changeScene(Math.sign(dx))
+      origin = null
+    },
+    { passive: true },
+  )
+
+  animateLandscape(hero, reducedMotion)
+  startGlobe(document.querySelector('#globe'), reducedMotion)
+})()

@@ -1,0 +1,16 @@
+Portfolio photography
+https://unsplash.com/license
+
+Montevideo, Uruguay
+Sebastián Velásquez
+https://unsplash.com/photos/a-city-next-to-a-body-of-water-sRjAUpAIaw0
+
+Joensuu, Finland
+Santeri
+https://unsplash.com/photos/a-body-of-water-surrounded-by-snow-covered-buildings-eh1opO3odgg
+
+Seoul, South Korea
+Hoseung Han
+https://unsplash.com/photos/nighttime-view-of-a-citys-illuminated-bridges-FWBqi4KBEaw
+
+The website displays 16:9 crops reduced to 3840 × 2160 and applies color using CSS.

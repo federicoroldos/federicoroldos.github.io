@@ -1,2 +1,13 @@
 .vscode/
 .claude/
+.idea/
+.DS_Store
+Thumbs.db
+.env*
+node_modules/
+dist/
+offline/
+test-results/
+playwright-report/
+*.log
+*.zip

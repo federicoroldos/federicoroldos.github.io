@@ -1,39 +1,25 @@
-# federicoroldos.github.io
+# Federico Roldós
 
-My personal website and portfolio: who I am, my experience, projects, education, certifications and skills, plus a way to get in touch.
+Personal site in [Spanish](https://federicoroldos.github.io/) and [English](https://federicoroldos.github.io/en/). It covers my work, projects and education, with downloadable résumés in both languages.
 
-**Live:** https://federicoroldos.github.io/
+## Run locally
 
-## What's on it
+Open [index.html](index.html) in a browser or serve the repository from its root.
 
-- **Sections:** About, Experience, Projects, Education, Certifications, Skills and Contact.
-- **English / Spanish** toggle, remembered between visits.
-- **Dark / light theme**, also remembered.
-- **Interactive terminal** section. Type `help` to see the commands (`whoami`, `ls`, `cat`, `open`, `theme`, and a few hidden ones).
-- **3D spinning skills carousel**, with a plain grid fallback for browsers that can't render it.
-- **Contact form** that sends straight to my inbox through [FormSubmit](https://formsubmit.co/), so no backend is needed.
-
-## How it's built
-
-Plain HTML, CSS and JavaScript, with no framework and no build step.
-
-```
-index.html   Page structure and all the text, in both languages (data-i18n-en / data-i18n-es)
-style.css    Styles, both themes, and the responsive layout
-script.js    Language and theme toggles, terminal, skills carousel, contact form
-favicon.svg  Site icon
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Fonts come from Google Fonts (Inter, JetBrains Mono) and icons from Font Awesome.
+Visit [localhost](http://127.0.0.1:8000/). The site runs directly from HTML, CSS and JavaScript.
 
-## Run it locally
+## Editing
 
-Open `index.html` in a browser, or serve the folder so the contact form behaves like it does online:
+- [index.html](index.html) and [en/index.html](en/index.html) contain the Spanish and English pages. Keep project details, dates and links in sync.
+- [style.css](style.css) controls layout, photo colors, responsive crops and animations.
+- [script.js](script.js) handles navigation, landscape transitions, project dialogs, the globe and the optional lo-fi soundtrack.
+- [assets](assets/) contains the photographs, project images, PDFs, sharing cards, fonts and map data. [Credits and licenses](assets/licenses/) include the sources of the three 4K landscapes.
+- [favicon.svg](favicon.svg) is the primary site icon.
 
-```bash
-npx serve .
-```
+## Publishing
 
-## Deploy
-
-GitHub Pages publishes the `main` branch automatically. Push to `main` and the site updates in a minute or two.
+GitHub Pages serves the root of the `main` branch. Merging reviewed changes into `main` publishes them. There is no build step.
