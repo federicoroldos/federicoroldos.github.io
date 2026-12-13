@@ -5,6 +5,8 @@
 :root {
   color-scheme: dark;
   --bg: #060c17;
+  --bg-alt: #101c30;
+  --section-fade: clamp(144px, 16vw, 280px);
   --ink: #fafaff;
   --pale: #c0cadc;
   --line: #d4e4ff2e;
@@ -31,7 +33,7 @@ img, canvas, svg {display: block}
 img {width: 100%; height: 100%; object-fit: cover}
 .icon {width: 1.3em; height: 1.3em; flex-shrink: 0}
 .frame {width: min(calc(100% - 2 * var(--edge)), 1840px); margin-inline: auto}
-.wrap {width: var(--wrap); margin-inline: auto}
+.wrap {padding-inline: calc((100% - var(--wrap)) / 2)}
 .skip {position: fixed; left: 20px; top: 20px; padding: 12px; background: #182033; z-index: 100; transform: translateY(-180%)}
 .skip:focus-visible {transform: translateY(0)}
 .circle {
@@ -70,6 +72,11 @@ nav a[aria-current]::after {transform: scaleX(1)}
 .hero {
   position: relative; height: 100vh; height: 100svh; min-height: 630px; overflow: hidden;
   display: grid; align-items: center; isolation: isolate; background: #051126;
+}
+/* Keep the fade anchored to the section while the landscape moves. */
+.hero::after {
+  content: ''; position: absolute; inset: auto 0 0; height: min(24%, var(--section-fade));
+  z-index: -1; pointer-events: none; background: linear-gradient(transparent, var(--bg));
 }
 .landscape, .scene, .landscape::after {position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none}
 .landscape {z-index: -1; transform-origin: 70% 60%; will-change: transform}
@@ -133,9 +140,10 @@ h1 {animation-delay: .07s !important}
 .socials {animation-delay: .2s}
 
 /* Main chapters */
-.night {background: radial-gradient(ellipse 60% 24% at 9% 17%, #101f3e77, transparent), radial-gradient(ellipse 45% 26% at 100% 48%, #121d3985, transparent)}
-.section {scroll-margin-top: 24px; padding-top: clamp(100px, 10vw, 166px)}
-.section + .section {margin-top: clamp(95px, 9vw, 170px); border-top: 1px solid var(--line); padding-top: clamp(90px, 8vw, 136px)}
+.section {scroll-margin-top: 24px; padding-block: clamp(76px, 8.5vw, 144px); background: var(--bg)}
+.night > .section:nth-child(even) {
+  background: linear-gradient(var(--bg), var(--bg-alt) var(--section-fade) calc(100% - var(--section-fade)), var(--bg));
+}
 h2 {font-size: clamp(56px, 6.2vw, 104px); margin-left: -.04em; letter-spacing: -.019em; line-height: 1.04; text-wrap: balance}
 .period, .caption {font: 500 12px/1.3 Plex, monospace; text-transform: uppercase; letter-spacing: .115em}
 .story > p, .entry p, .detail p {font-size: clamp(16px, 1.18vw, 20px); line-height: 1.75; font-weight: 500; color: var(--pale); text-wrap: pretty}
@@ -242,7 +250,7 @@ details[open] summary .icon {transform: rotate(45deg); color: var(--accent)}
 .entry {padding: 0 20px 30px 0; animation: rise .5s var(--ease)}
 .entry .text-link {margin-top: 10px}
 .history .resume {margin-top: 32px}
-footer {margin-top: 9vw; position: relative; isolation: isolate}
+footer {position: relative; isolation: isolate}
 .outro-art, footer::after {position: absolute; inset: 0; z-index: -1; pointer-events: none}
 .outro-art {--focus: 55% 60%}
 footer::after {content: ''; background: linear-gradient(var(--bg), #030b1b80 55%, #010512d9)}
@@ -412,7 +420,6 @@ footer::after {content: ''; background: linear-gradient(var(--bg), #030b1b80 55%
   .journey-title {display: flex; justify-content: space-between; align-items: center; position: static; width: 100%}
   #globe {width: 27%; margin: 0}
   .history {width: 100%}
-  .section + .section {padding-top: 72px}
 }
 @media (max-width: 620px) {
   :root {--bar: 74px; --edge: 6.3vw; --wrap: 87.4vw}
@@ -439,8 +446,6 @@ footer::after {content: ''; background: linear-gradient(var(--bg), #030b1b80 55%
   .city .icon {width: 14px; height: 14px}
   .destinations {gap: 9px}
   .location {margin-right: 6px}
-  .section {padding-top: 76px}
-  .section + .section {padding-top: 64px; margin-top: 82px}
   .story h2 {margin-bottom: 23px}
   .period {font-size: 11px}
   .section-head {align-items: start; flex-direction: column; margin-bottom: 26px; gap: 10px}
