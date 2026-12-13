@@ -162,6 +162,7 @@ h2 {font-size: clamp(56px, 6.2vw, 104px); margin-left: -.04em; letter-spacing: -
 .caption span {color: #475466}
 .photo[data-depth="0"] {transform: rotate(-5deg) translate(-4%, 2%); z-index: 3}
 .photo[data-depth="1"] {transform: rotate(7deg) translate(5%, -4%); z-index: 2; filter: brightness(.8)}
+.photo[data-depth="2"] {transform: rotate(1deg) translate(-3%, -7%); z-index: 1; filter: brightness(.65)}
 .swap, .project-body form .circle {background: #071126d9; border-color: #ffffff65; backdrop-filter: blur(10px)}
 .swap {position: absolute; top: calc(50% - 23px); right: -.9em; z-index: 4}
 .section-head {align-items: end; gap: 15px; flex-wrap: wrap; margin-bottom: clamp(40px, 4.5vw, 72px)}
